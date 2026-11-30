@@ -11,3 +11,8 @@ http://{$SERVER_IP} {
 	encode gzip
 	reverse_proxy app:3000
 }
+
+# Все прочие http-запросы (например, по IP) — перенаправить на основной домен.
+http:// {
+	redir https://{$DOMAIN}{uri} 308
+}

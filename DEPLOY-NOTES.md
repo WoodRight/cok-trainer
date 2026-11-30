@@ -3,8 +3,9 @@
 ## Сейчас (основной): VPS Beget 155.212.134.65 — https://exam.nokufa.ru
 Ubuntu 24.04, Docker (официальный репо), каталог `/opt/cok-trainer`: docker-compose (postgres 17 + app + Caddy),
 `restart: unless-stopped`, Docker включён в автозапуск. ufw: открыты 22/80/443; fail2ban (sshd).
-Секреты — только в `/opt/cok-trainer/.env` (chmod 600): DOMAIN, POSTGRES_PASSWORD, ADMIN_PASSWORD, SERVER_IP.
-`SERVER_IP` временно включает доступ по http://<IP>; когда заработает HTTPS на домене — удалить строку из .env и `docker compose up -d caddy`.
+Секреты — только в `/opt/cok-trainer/.env` (chmod 600): DOMAIN, POSTGRES_PASSWORD, ADMIN_PASSWORD.
+Необязательная `SERVER_IP=<IP>` временно открывает сайт по http://<IP> (если домен недоступен); без неё http по IP перенаправляется на https://DOMAIN.
+После правки `deploy/Caddyfile` или .env: `docker compose up -d caddy && docker compose restart caddy` (файл смонтирован, `caddy reload` может видеть старую версию).
 Сертификат Let's Encrypt Caddy получает и продлевает сам, как только A-запись домена указывает на сервер.
 
 ### Обновление кода
