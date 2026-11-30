@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Портал обучения ЦОК "Строители Башкирии"</title>
+<style>
+*{box-sizing:border-box;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+body{
+  background-color:#0f243c;
+  background-image:
+    linear-gradient(rgba(15, 32, 55, 0.84), rgba(20, 38, 64, 0.90)),
+    url('https://images.unsplash.com/photo-1541888946425-d09bb18086f6?auto=format&fit=crop&w=1920&q=80');
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+  color:#0f172a;
+  line-height:1.35;
+  font-size:15.5px;
+  min-height:100vh;
+}
+
+/* Экран авторизации */
+#auth{
+  position:fixed;top:0;right:0;bottom:0;left:0;
+  background-color:#0f243c;
+  background-image:
+    linear-gradient(rgba(10, 25, 47, 0.85), rgba(15, 35, 60, 0.92)),
+    url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1920&q=80');
+  background-size:cover;
+  background-position:center;
+  display:none;align-items:center;justify-content:center;z-index:99;padding:12px
+}
+.box{
+  background:#ffffff;padding:24px 22px;border-radius:6px;width:100%;max-width:420px;
+  box-shadow:0 16px 36px rgba(0,0,0,.45);border-top:5px solid #1e3a8a
+}
+.inp{
+  width:100%;padding:9px 12px;border:1px solid #94a3b8;border-radius:4px;
+  margin:4px 0 10px;font-size:15px;color:#0f172a;background:#fff
+}
+.inp:focus{outline:none;border-color:#1e3a8a;box-shadow:0 0 0 2px rgba(30,58,138,.15)}
+
+/* Кнопки */
+.btn{
+  background:#1e3a8a;color:#fff;border:1px solid #1e3a8a;padding:8px 14px;border-radius:4px;
+  cursor:pointer;font-weight:600;font-size:14.5px;transition:background .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  text-align:center;user-select:none
+}
+.btn:hover{background:#172e6e}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-o{background:#ffffff;color:#1e3a8a;border:1px solid #1e3a8a}
+.btn-o:hover{background:#f1f5f9}
+.btn-r{background:#991b1b;border-color:#991b1b;color:#fff}
+.btn-r:hover{background:#7f1d1d}
+.btn-g{background:#15803d;border-color:#15803d;color:#fff}
+.btn-g:hover{background:#166534}
+
+/* Компактная верхняя панель навигации */
+.nav{
+  background:#0f243c;color:#ffffff;padding:8px 16px;display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:8px;border-bottom:2px solid #b45309;
+  position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.25)
+}
+.nav-brand{font-size:16px;font-weight:700;color:#f8fafc;white-space:nowrap;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nav-tabs{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.tab{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);padding:6px 12px;
+  font-weight:600;cursor:pointer;border-radius:4px;color:#e2e8f0;font-size:13.5px;white-space:nowrap;
+  transition:all .15s;user-select:none
+}
+.tab:hover{background:rgba(255,255,255,.16)}
+.tab.act{background:#ffffff;color:#0f243c;border-color:#ffffff;font-weight:700}
+.nav-user{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Контейнер и секции */
+.wrap{max-width:1180px;margin:10px auto;padding:0 12px 12px}
+.sec{
+  display:none;background:#ffffff;padding:14px 18px;border-radius:6px;
+  box-shadow:0 6px 20px rgba(0,0,0,.25);border-top:3px solid #1e3a8a
+}
+.sec.act{display:block}
+
+h2{font-size:19px;color:#0f243c;font-weight:700}
+h3{font-size:17px;color:#0f243c;font-weight:700}
+
+/* Компактная верхняя строка внутри теста */
+.test-bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+  background:#f1f5f9;border:1px solid #cbd5e1;border-left:4px solid #1e3a8a;
+  padding:7px 12px;border-radius:4px;margin-bottom:8px;font-size:14px
+}
+
+/* Свободная навигация по номерам вопросов */
+.q-nav-wrap{
+  background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;
+  padding:8px 10px;margin-bottom:10px
+}
+.q-nav-head{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:13px;color:#334155;font-weight:600;margin-bottom:6px;flex-wrap:wrap;gap:6px
+}
+.q-nav-grid{
+  display:flex;flex-wrap:wrap;gap:5px;max-height:115px;overflow-y:auto;padding-right:4px
+}
+.q-num{
+  min-width:34px;height:30px;padding:0 6px;border:1px solid #94a3b8;border-radius:4px;
+  background:#ffffff;color:#0f243c;font-size:13px;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;transition:all .12s
+}
+.q-num:hover{border-color:#1e3a8a;background:#eff6ff}
+.q-num.cur{border-color:#1e3a8a;border-width:2px;background:#1e3a8a;color:#ffffff;font-weight:700}
+.q-num.ans-ok{background:#dcfce7;border-color:#15803d;color:#14532d}
+.q-num.ans-err{background:#fee2e2;border-color:#b91c1c;color:#7f1d1d}
+.q-num.ans-done{background:#dbeafe;border-color:#1e40af;color:#1e3a8a}
+.q-num.cur.ans-ok,.q-num.cur.ans-err,.q-num.cur.ans-done{box-shadow:0 0 0 2px #0f243c}
+
+.test-q{
+  font-size:17px;font-weight:700;color:#0f243c;margin-bottom:8px;line-height:1.35
+}
+
+/* Контейнер вариантов ответа */
+.opts-list{display:flex;flex-direction:column;gap:6px}
+
+/* Варианты ответов */
+.opt{
+  width:100%;text-align:left;padding:9px 12px;margin:0;border:1px solid #cbd5e1;
+  border-radius:4px;background:#f8fafc;cursor:pointer;font-size:15px;
+  display:flex;align-items:center;gap:10px;line-height:1.3;color:#0f172a;transition:border-color .15s,background .15s
+}
+.opt:hover:not(:disabled){border-color:#1e3a8a;background:#f1f5f9}
+.opt.sel{border-color:#1e3a8a;border-width:2px;background:#eff6ff;font-weight:600;padding:8px 11px}
+.opt-ind{
+  min-width:20px;height:20px;border:2px solid #64748b;display:inline-flex;
+  align-items:center;justify-content:center;font-size:13px;font-weight:700;
+  background:#fff;color:#1e3a8a;flex-shrink:0
+}
+.opt-ind.radio{border-radius:50%}
+.opt-ind.check{border-radius:3px}
+.opt.sel .opt-ind{border-color:#1e3a8a;background:#1e3a8a;color:#fff}
+
+.ok{background:#dcfce7!important;border-color:#15803d!important;border-width:2px!important;color:#14532d!important;font-weight:700;padding:8px 11px}
+.ok .opt-ind{border-color:#15803d!important;background:#15803d!important;color:#fff!important}
+.err{background:#fee2e2!important;border-color:#b91c1c!important;border-width:2px!important;color:#7f1d1d!important;font-weight:600;padding:8px 11px}
+.err .opt-ind{border-color:#b91c1c!important;background:#b91c1c!important;color:#fff!important}
+
+/* Нормативная ссылка */
+.law{
+  background:#f8fafc;border-left:4px solid #1e3a8a;border-top:1px solid #cbd5e1;
+  border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;
+  padding:8px 12px;margin-top:8px;font-size:14px;line-height:1.35;color:#0f243c;
+  border-radius:0 4px 4px 0;max-height:95px;overflow-y:auto
+}
+
+/* Нижняя панель кнопок вопроса */
+.test-foot{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:10px;padding-top:10px;border-top:1px solid #cbd5e1;flex-wrap:wrap;gap:8px
+}
+
+/* Папки материалов */
+.f-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.f-card{
+  border:1px solid #cbd5e1;border-left:4px solid #1e3a8a;border-radius:4px;padding:14px;
+  background:#f8fafc;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:10px
+}
+.f-card:hover{border-color:#1e3a8a;background:#eff6ff}
+
+/* Таблицы */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px;border-radius:4px;border:1px solid #cbd5e1}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:900px}
+th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:middle}
+th{background:#f1f5f9;font-weight:700;color:#0f243c;text-transform:uppercase;font-size:12.5px}
+
+/* Таймер и баннер завершения */
+.timer-box{
+  background:#ffffff;border:2px solid #0f243c;color:#0f243c;padding:4px 10px;
+  border-radius:4px;font-weight:700;font-size:14.5px;display:inline-flex;align-items:center;gap:6px
+}
+.timer-box.danger{background:#fee2e2;border-color:#b91c1c;color:#b91c1c}
+
+.done-banner{
+  background:#dcfce7;border:2px solid #15803d;color:#14532d;
+  padding:8px 14px;border-radius:4px;font-size:15.5px;font-weight:700;
+  margin-bottom:8px;text-align:center
+}
+
+.test-sel-top{
+  background:#1e3a8a;color:#fff;border:1px solid rgba(255,255,255,.35);
+  padding:4px 8px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;max-width:260px
+}
+
+@media (max-width: 768px) {
+  body{font-size:14.5px;background-attachment:scroll}
+  .nav{padding:6px 10px;gap:6px}
+  .nav-brand{font-size:14.5px}
+  .nav-tabs{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .tab{font-size:13px;padding:5px 10px;flex-shrink:0}
+  .wrap{margin:6px auto;padding:0 6px 10px}
+  .sec{padding:10px 10px}
+  .test-bar{font-size:12.5px;padding:6px 8px;margin-bottom:8px}
+  .test-q{font-size:15px;margin-bottom:6px}
+  .opt{font-size:14px;padding:7px 9px;gap:8px}
+  .opt-ind{min-width:18px;height:18px;font-size:12px}
+  .law{font-size:13px;padding:6px 9px;max-height:75px}
+  .test-foot{margin-top:8px;padding-top:8px}
+  .btn{padding:7px 11px;font-size:13.5px}
+}
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div id="auth" style="display:none">
+  <div class="box">
+    <h2 style="text-align:center;margin-bottom:4px;font-size:19px">Портал обучения ЦОК "Строители Башкирии"</h2>
+    <p style="text-align:center;color:#475569;font-size:14px;margin-bottom:14px">Вход в систему тестирования</p>
+    <div id="a-err" style="color:#991b1b;font-size:14px;margin-bottom:8px;font-weight:700;text-align:center"></div>
+    <div>
+      <label style="font-size:13.5px;font-weight:600;color:#334155">Логин</label>
+      <input id="lu" class="inp" placeholder="Введите логин" value="" onkeydown="if(event.key==='Enter')doLogin()">
+      <label style="font-size:13.5px;font-weight:600;color:#334155">Пароль</label>
+      <input id="lp" type="password" class="inp" placeholder="Введите пароль" value="" onkeydown="if(event.key==='Enter')doLogin()">
+      <button type="button" class="btn" style="width:100%;padding:11px;font-size:15.5px;margin-top:4px" onclick="doLogin()">Войти в портал</button>
+    </div>
+  </div>
+</div>
+
+<!-- ОСНОВНОЙ ПОРТАЛ -->
+<div id="app" style="display:none">
+  <div class="nav">
+    <div class="nav-brand">
+      <span>ЦОК "Строители Башкирии"</span>
+      <select id="top-test-sel" class="test-sel-top" onchange="switchTest(this.value)" title="Выбор активного теста"></select>
+    </div>
+    <div class="nav-tabs">
+      <button type="button" class="tab act" id="t-st" onclick="tab('st')">Учебные материалы</button>
+      <button type="button" class="tab" id="t-pr" onclick="tab('pr')">Все вопросы</button>
+      <button type="button" class="tab" id="t-ex" onclick="tab('ex')">Пробный экзамен</button>
+      <button type="button" class="tab adm" id="t-us" onclick="tab('us')">Ученики</button>
+      <button type="button" class="tab adm" id="t-db" onclick="tab('db')">Тесты и База (<span id="qc">5</span>)</button>
+    </div>
+    <div class="nav-user">
+      <span id="ui" style="font-size:13px;font-weight:600;color:#e2e8f0">Администратор</span>
+      <button type="button" class="btn btn-o" style="padding:4px 10px;font-size:12.5px" onclick="logout()">Сменить / Выйти</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- 1. УЧЕБНЫЕ МАТЕРИАЛЫ -->
+    <div id="s-st" class="sec act">
+      <div id="f-root">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid #cbd5e1;padding-bottom:10px">
+          <h3>Учебные материалы</h3>
+          <div class="adm" style="display:flex;gap:6px;flex-wrap:wrap">
+            <input id="nf-name" class="inp" style="margin:0;width:220px" placeholder="Наименование раздела...">
+            <button type="button" class="btn" onclick="addFld()">Создать раздел</button>
+          </div>
+        </div>
+        <div id="f-list" class="f-grid"></div>
+      </div>
+      <div id="f-inside" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;border-bottom:1px solid #cbd5e1;padding-bottom:8px">
+          <button type="button" class="btn btn-o" onclick="clsFld()">Назад к разделам</button>
+          <h3 id="f-title"></h3>
+        </div>
+        <div class="adm" style="background:#f8fafc;border:1px solid #cbd5e1;padding:12px;border-radius:4px;margin-bottom:12px">
+          <b id="m-ft" style="font-size:15px;display:block;margin-bottom:6px">Добавить материал в раздел:</b>
+          <input type="hidden" id="e-mid" value="">
+          <input id="nm-t" class="inp" placeholder="Наименование документа / темы">
+          <textarea id="nm-tx" class="inp" rows="3" placeholder="Текст учебного материала..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <input type="file" id="nm-f" style="font-size:13.5px;max-width:100%">
+            <div style="display:flex;gap:6px">
+              <button type="button" id="m-can" class="btn btn-o" style="display:none" onclick="rstMat()">Отмена</button>
+              <button type="button" class="btn" onclick="saveMat()">Сохранить материал</button>
+            </div>
+          </div>
+        </div>
+        <div id="m-list"></div>
+      </div>
+    </div>
+
+    <!-- 2. ВСЕ ВОПРОСЫ -->
+    <div id="s-pr" class="sec">
+      <div id="p-done-msg" class="done-banner" style="display:none">
+        Поздравляем, вы прошли все вопросы!
+      </div>
+      <div class="test-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <b id="p-inf" style="font-size:15.5px;color:#0f243c"></b>
+          <span style="display:inline-flex;align-items:center;gap:4px">
+            № <input id="p-jmp" type="number" min="1" style="width:62px;padding:3px 6px;border:1px solid #94a3b8;border-radius:4px;font-size:13.5px" value="1" onkeydown="if(event.key==='Enter')jmpPr()">
+            <button type="button" class="btn btn-o" style="padding:3px 8px;font-size:12.5px" onclick="jmpPr()">Перейти</button>
+          </span>
+          <span id="p-stat"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span id="pr-time-spent" style="color:#334155;font-weight:600">Время: 0 мин.</span>
+          <span id="pr-acc-date" style="color:#475569;font-size:13px"></span>
+          <button type="button" class="btn btn-o" style="padding:4px 9px;font-size:12.5px" onclick=" togglePrGrid()" id="pr-grid-btn">Скрыть панель номеров</button>
+          <button type="button" class="btn btn-o" style="padding:4px 9px;font-size:12.5px" onclick="resetPr()">Сбросить ответы</button>
+          <button type="button" class="btn btn-r adm" style="padding:4px 9px;font-size:12.5px" onclick="delCurQuestion()">Удалить вопрос</button>
+        </div>
+      </div>
+
+      <!-- Свободная навигация по любым вопросам -->
+      <div id="p-nav-wrap" class="q-nav-wrap">
+        <div class="q-nav-head">
+          <span>Свободный выбор вопроса (нажмите на любой номер, чтобы открыть его не с начала):</span>
+          <span style="font-weight:400;font-size:12px">🟦 Текущий &nbsp; 🟩 Верно &nbsp; 🟥 Ошибка &nbsp; ⬜ Не отвечен</span>
+        </div>
+        <div id="p-nav-grid" class="q-nav-grid"></div>
+      </div>
+
+      <div id="p-q" class="test-q"></div>
+      <div id="p-o" class="opts-list"></div>
+      <div id="p-l" class="law" style="display:none"></div>
+
+      <div class="test-foot">
+        <button type="button" id="p-prev" class="btn btn-o" onclick="pvPr()">← Предыдущий</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="p-sub" class="btn" style="display:none" onclick="chkPrMR()">Подтвердить выбор</button>
+          <button type="button" id="p-ret" class="btn btn-o" style="display:none" onclick="retryPr()">Ответить заново</button>
+          <button type="button" id="p-n" class="btn" onclick="nxPr()">Следующий вопрос →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. ПРОБНЫЙ ЭКЗАМЕН -->
+    <div id="s-ex" class="sec">
+      <div id="ex-0" style="text-align:center;padding:20px 12px">
+        <h2 id="ex-title-h2">Пробный экзамен (50 вопросов)</h2>
+        <p id="ex-pi" style="color:#334155;margin:10px 0 14px;font-size:15.5px"></p>
+        <p id="ex-acc-date" style="color:#475569;font-size:14px;margin-bottom:16px"></p>
+        <button type="button" class="btn" style="padding:11px 26px;font-size:16px" onclick="stEx()">Начать пробный экзамен</button>
+      </div>
+      <div id="ex-1" style="display:none">
+        <div class="test-bar">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <b id="e-inf" style="color:#0f243c;font-size:15.5px"></b>
+            <span id="e-ans-cnt" style="font-size:13.5px;color:#334155"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div id="e-tmr" class="timer-box">60:00</div>
+            <button type="button" class="btn btn-g" style="padding:5px 12px;font-size:13px" onclick="confirmFinishEx()">Завершить экзамен</button>
+          </div>
+        </div>
+
+        <!-- Свободная навигация по вопросам экзамена -->
+        <div class="q-nav-wrap">
+          <div class="q-nav-head">
+            <span>Свободная навигация по билету (можно отвечать в любом порядке):</span>
+            <span style="font-weight:400;font-size:12px">🟦 Текущий &nbsp; 🔷 Ответ сохранен &nbsp; ⬜ Без ответа</span>
+          </div>
+          <div id="e-nav-grid" class="q-nav-grid"></div>
+        </div>
+
+        <div id="e-q" class="test-q"></div>
+        <div id="e-o" class="opts-list"></div>
+        <div class="test-foot">
+          <button type="button" id="e-prev" class="btn btn-o" onclick="pvEx()">← Предыдущий вопрос</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn" style="padding:9px 18px;font-size:15px" onclick="nxEx()">Сохранить и следующий →</button>
+          </div>
+        </div>
+      </div>
+      <div id="ex-2" style="display:none"></div>
+    </div>
+
+    <!-- 4. УЧЕНИКИ И СТАТИСТИКА -->
+    <div id="s-us" class="sec">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <h3>Ведомость учета специалистов и результатов тестирования</h3>
+        <button type="button" class="btn btn-o" onclick="mailAll()">Отправить уведомление всем</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;background:#f8fafc;padding:12px;border-radius:4px;border:1px solid #cbd5e1">
+        <input id="un" class="inp" style="margin:0" placeholder="ФИО специалиста">
+        <input id="ul" class="inp" style="margin:0" placeholder="Логин">
+        <input id="up" class="inp" style="margin:0" value="123450" placeholder="Пароль">
+        <input id="um" class="inp" style="margin:0" placeholder="Электронная почта">
+        <input id="ud" type="date" class="inp" style="margin:0" value="2027-12-31">
+        <input id="ub" type="number" min="1" max="100" class="inp" style="margin:0" value="72" placeholder="Порог %">
+        <button type="button" class="btn" onclick="addU()">Добавить</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ФИО специалиста</th><th>Учетные данные</th><th>Почта</th><th>Срок доступа</th><th>Порог %</th><th>Статус</th>
+              <th>«Все вопросы»</th><th>«Пробный экзамен»</th><th>Управление</th>
+            </tr>
+          </thead>
+          <tbody id="ut"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 5. УПРАВЛЕНИЕ ТЕСТАМИ И БАЗА EXCEL -->
+    <div id="s-db" class="sec">
+      <!-- БЛОК 1: СОЗДАНИЕ И ВЫБОР ТЕСТОВ -->
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #1e3a8a;padding:14px;border-radius:4px;margin-bottom:16px">
+        <h3 style="margin-bottom:8px">1. Управление тестами (создание новых тестов)</h3>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+          <label style="font-weight:600;font-size:14px">Активный тест:</label>
+          <select id="adm-test-sel" class="inp" style="margin:0;max-width:340px;font-weight:600" onchange="switchTest(this.value)"></select>
+          <button type="button" class="btn btn-o" onclick="renameCurTest()">Переименовать тест</button>
+          <button type="button" class="btn btn-r" onclick="deleteCurTest()">Удалить тест</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #cbd5e1;padding-top:10px">
+          <input id="new-test-name" class="inp" style="margin:0;max-width:340px" placeholder="Название нового теста (например: Охрана труда)...">
+          <button type="button" class="btn btn-g" onclick="createNewTest()">+ Создать новый тест</button>
+        </div>
+      </div>
+
+      <!-- БЛОК 2: РУЧНОЕ ДОБАВЛЕНИЕ ВОПРОСА В ТЕКУЩИЙ ТЕСТ -->
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #15803d;padding:14px;border-radius:4px;margin-bottom:16px">
+        <h3 style="margin-bottom:8px">2. Добавить новый вопрос вручную в активный тест</h3>
+        <div style="display:grid;grid-template-columns:1fr 220px;gap:8px;margin-bottom:6px">
+          <input id="mq-q" class="inp" style="margin:0" placeholder="Введите текст вопроса...">
+          <select id="mq-t" class="inp" style="margin:0">
+            <option value="MC">Один верный ответ (MC)</option>
+            <option value="MR">Несколько верных (MR)</option>
+          </select>
+        </div>
+        <div id="mq-opts-box" style="display:flex;flex-direction:column;gap:6px;margin:8px 0"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <button type="button" class="btn btn-o" style="padding:5px 10px;font-size:13px" onclick="addManualOptRow()">+ Добавить вариант ответа</button>
+        </div>
+        <input id="mq-l" class="inp" style="margin:0 0 8px 0" placeholder="Нормативное обоснование (например: ГрК РФ ст. 52)...">
+        <div>
+          <button type="button" class="btn btn-g" onclick="saveManualQuestion()">Сохранить вопрос в текущий тест</button>
+        </div>
+      </div>
+
+      <!-- БЛОК 3: ЗАГРУЗКА ИЗ EXCEL В ТЕКУЩИЙ ТЕСТ -->
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #b45309;padding:14px;border-radius:4px">
+        <h3>3. Массовая загрузка вопросов из Excel в активный тест</h3>
+        <p style="font-size:14.5px;color:#334155;margin:6px 0 8px">
+          Режим загрузки:
+          <label style="margin-left:8px;font-weight:600;cursor:pointer"><input type="radio" name="xl-mode" value="replace" checked> Заменить вопросы текущего теста</label>
+          <label style="margin-left:12px;font-weight:600;cursor:pointer"><input type="radio" name="xl-mode" value="append"> Дополнить к существующим вопросам</label>
+        </p>
+        <p style="font-size:14.5px;color:#334155;margin:6px 0 6px">Способ 1: Выберите файл таблицы (.xlsx, .xls, .csv):</p>
+        <input type="file" accept=".xlsx,.xls,.csv" class="inp" onchange="upXl(event)">
+
+        <p style="font-size:14.5px;color:#334155;margin:10px 0 6px">Способ 2 (работает даже без интернета): выделите строки в Excel (<b>Ctrl+A → Ctrl+C</b>), вставьте в поле ниже (<b>Ctrl+V</b>) и нажмите «Загрузить из текста»:</p>
+        <textarea id="xl-paste" class="inp" rows="4" placeholder="Вставьте сюда скопированные строки из Excel (Ctrl+V)..."></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" onclick="upPaste()">Загрузить вопросы из текста</button>
+          <button type="button" class="btn btn-r" onclick="clrDb()">Очистить и сбросить текущий тест</button>
+          <button type="button" class="btn btn-r" onclick="delAllQuestions()">Удалить все вопросы теста</button>
+        </div>
+        <div id="db-m" style="margin-top:10px;font-weight:700;color:#15803d;white-space:pre-line;font-size:15px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Подгружаем библиотеку XLSX асинхронно
+(function(){
+  try{
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.async = true;
+    document.head.appendChild(s);
+  }catch(e){}
+})();
+
+var DEFAULT_PASS_THRESHOLD = 72;
+var EXAM_DURATION_SEC = 3600;
+
+var DQ = [
+  {t:"MC",q:"Какая характеристика объекта капитального строительства НЕ относит его к уникальным объектам?",o:["Высота более чем 100 м","Пролеты более чем 100 м","Высота для ветроэнергетических установок - более чем 200 м","Наличие консоли более чем 20 м"],c:[2],l:"ГрК РФ ст. 48.1, СП 48.13330.2019."},
+  {t:"MR",q:"Кем осуществляется входной контроль рабочей документации на строительство объекта?",o:["Застройщиком (техническим заказчиком)","Лицом, осуществляющим подготовку проектной документации","Лицом, осуществляющим строительство","Государственным строительным надзором"],c:[0,2],l:"СП 48.13330.2019 п. 9.1.1: застройщиком и лицом, осуществляющим строительство."},
+  {t:"MC",q:"В какой срок застройщик или технический заказчик должен направить извещение о начале строительства в органы государственного строительного надзора?",o:["Не позднее чем за 3 рабочих дня","Не позднее чем за 7 рабочих дней до начала строительства","В течение 5 дней после начала работ","За 10 календарных дней"],c:[1],l:"ГрК РФ ст. 52 ч. 5."},
+  {t:"MC",q:"Какой документ подтверждает соответствие построенного объекта капитального строительства требованиям проектной документации?",o:["Акт освидетельствования скрытых работ","Заключение органа государственного строительного надзора (ЗОС)","Протокол лабораторных испытаний","Журнал авторского надзора"],c:[1],l:"ГрК РФ ст. 54."},
+  {t:"MC",q:"Каким документом оформляются результаты входного контроля строительных материалов, изделий и конструкций на строительной площадке?",o:["Актом освидетельствования скрытых работ","Журналом входного учета и контроля качества получаемых деталей, материалов, конструкций и оборудования","Общим журналом работ","Актом приемки законченного строительством объекта"],c:[1],l:"СП 48.13330.2019 п. 9.1.3, ГОСТ Р 70108-2025."}
+];
+
+var DU = [
+  {id:1,n:"Администратор",l:"admin",p:"admin",r:"adm",m:"",d:"2099-12-31",b:72,pIdx:0,pOk:0,pErr:0,pAns:{},pStarted:false,pTime:0,eOk:0,eErr:0,eSt:"—",eStarted:false,eTime:0},
+  {id:2,n:"Пользователь",l:"пользователь",p:"123450",r:"stu",m:"",d:"2027-12-31",b:72,pIdx:0,pOk:0,pErr:0,pAns:{},pStarted:false,pTime:0,eOk:0,eErr:0,eSt:"Не сдавал",eStarted:false,eTime:0}
+];
+
+var DF = [
+  {id:1,name:"1. Учебные пособия и материалы",items:[
+    {id:101,title:"Основные положения ГрК РФ и СП 48.13330.2019",text:"Уникальные объекты (ст. 48.1 ГрК РФ): высота более 100 м (для ветроэнергетических установок — более 250 м), пролеты более 100 м, консоль более 20 м, заглубление более 15 м.\nИзвещение о начале строительства направляется за 7 рабочих дней.\nВходной контроль материалов оформляется Журналом входного учета и контроля качества.",file:"",fname:""}
+  ]},
+  {id:2,name:"2. Должностные инструкции и регламенты",items:[]}
+];
+
+function cloneObj(o){return JSON.parse(JSON.stringify(o));}
+function findById(arr, id){
+  for(var i=0;i<arr.length;i++){ if(arr[i] && arr[i].id===id) return arr[i]; }
+  return null;
+}
+
+// Данные загружаются с сервера после входа (см. applyState), localStorage не используется
+var U = [];
+var Q = [];
+var F = cloneObj(DF);
+var DTESTS = [{id:1, name:"Основной тест (Строительный контроль)", questions: cloneObj(DQ)}];
+var TESTS = cloneObj(DTESTS);
+var curTestId = TESTS[0].id;
+
+function syncCurTestToQ(){
+  var t = findById(TESTS, curTestId) || TESTS[0];
+  if(!t){
+    TESTS = [{id:1, name:"Основной тест", questions: cloneObj(DQ)}];
+    t = TESTS[0];
+  }
+  curTestId = t.id;
+  if(!Array.isArray(t.questions)) t.questions = [];
+  Q = t.questions;
+}
+syncCurTestToQ();
+
+var CU = null;
+var curF = null, PL = [], PI = 0, pSel = [], EL = [], EI = 0, EO = 0, EE = [], eSel = [], eAnsMap = {};
+var curTab = 'st', exTimerInt = null, exRemSec = EXAM_DURATION_SEC, exActive = false;
+
+function normalizeUsers(){
+  if(!Array.isArray(U) || !U.length) U = cloneObj(DU);
+  var hasAdm = false;
+  for(var i=0;i<U.length;i++){
+    if(U[i] && U[i].r === 'adm'){
+      hasAdm = true;
+    }
+    if(U[i]){
+      if(!U[i].pAns || typeof U[i].pAns !== 'object') U[i].pAns = {};
+      if(!U[i].testsProgress || typeof U[i].testsProgress !== 'object') U[i].testsProgress = {};
+      U[i].b = Number(U[i].b) || DEFAULT_PASS_THRESHOLD;
+      U[i].pIdx = Number(U[i].pIdx) || 0;
+      U[i].pOk = Number(U[i].pOk) || 0;
+      U[i].pErr = Number(U[i].pErr) || 0;
+      U[i].pTime = Number(U[i].pTime) || 0;
+      U[i].eOk = Number(U[i].eOk) || 0;
+      U[i].eErr = Number(U[i].eErr) || 0;
+      U[i].eTime = Number(U[i].eTime) || 0;
+      U[i].eSt = U[i].eSt || "Не сдавал";
+    }
+  }
+}
+
+function saveUserTestProgress(u){
+  if(!u) return;
+  if(!u.testsProgress) u.testsProgress = {};
+  u.testsProgress[curTestId] = {
+    pIdx: u.pIdx || 0,
+    pOk: u.pOk || 0,
+    pErr: u.pErr || 0,
+    pAns: cloneObj(u.pAns || {})
+  };
+}
+
+function loadUserTestProgress(u){
+  if(!u) return;
+  if(!u.testsProgress) u.testsProgress = {};
+  var tp = u.testsProgress[curTestId];
+  if(tp){
+    u.pIdx = Number(tp.pIdx) || 0;
+    u.pOk = Number(tp.pOk) || 0;
+    u.pErr = Number(tp.pErr) || 0;
+    u.pAns = cloneObj(tp.pAns || {});
+  } else {
+    // Для первого теста оставляем старый прогресс, для новых — чистый
+    if(curTestId !== TESTS[0].id){
+      u.pIdx = 0; u.pOk = 0; u.pErr = 0; u.pAns = {};
+    }
+    saveUserTestProgress(u);
+  }
+}
+
+function sv(){
+  var t = findById(TESTS, curTestId);
+  if(t) t.questions = Q;
+  if(CU) saveUserTestProgress(CU);
+  queueSync();
+  var qcEl = document.getElementById('qc');
+  if(qcEl) qcEl.textContent = Q.length;
+  renderTestSelectors();
+}
+
+function renderTestSelectors(){
+  var s1 = document.getElementById('top-test-sel');
+  var s2 = document.getElementById('adm-test-sel');
+  var html = '';
+  for(var i=0;i<TESTS.length;i++){
+    var t = TESTS[i];
+    var qLen = Array.isArray(t.questions) ? t.questions.length : 0;
+    var sel = (t.id === curTestId) ? ' selected' : '';
+    html += '<option value="'+t.id+'"'+sel+'>'+t.name+' ('+qLen+' вопр.)</option>';
+  }
+  if(s1) s1.innerHTML = html;
+  if(s2) s2.innerHTML = html;
+}
+
+function switchTest(newId){
+  newId = Number(newId);
+  if(!newId || newId === curTestId) return;
+  if(CU) saveUserTestProgress(CU);
+  curTestId = newId;
+  syncCurTestToQ();
+  U.forEach(function(u){ loadUserTestProgress(u); });
+  sv();
+  initPr();
+  updAccessBanners();
+  if(CU && CU.r === 'adm') rUs();
+}
+
+function createNewTest(){
+  var inp = document.getElementById('new-test-name');
+  var name = (inp.value || '').trim();
+  if(!name) return alert('Введите название нового теста');
+  if(CU) saveUserTestProgress(CU);
+  var newId = Date.now();
+  var initQ = [
+    {t:"MC",q:"Пример вопроса №1 в тесте «"+name+"» (добавьте свои вопросы ниже или через Excel)",o:["Вариант ответа 1 (верный)","Вариант ответа 2","Вариант ответа 3"],c:[0],l:"Обоснование не указано"}
+  ];
+  TESTS.push({id:newId, name:name, questions:initQ});
+  curTestId = newId;
+  syncCurTestToQ();
+  U.forEach(function(u){ loadUserTestProgress(u); });
+  inp.value = '';
+  sv();
+  initPr();
+  updAccessBanners();
+  document.getElementById('db-m').textContent = 'Создан и выбран новый тест: «'+name+'». Теперь вы можете добавить в него вопросы вручную или загрузить из Excel.';
+}
+
+function renameCurTest(){
+  var t = findById(TESTS, curTestId);
+  if(!t) return;
+  var n = prompt('Введите новое название теста:', t.name);
+  if(n && n.trim()){
+    t.name = n.trim();
+    sv();
+    updAccessBanners();
+  }
+}
+
+function deleteCurTest(){
+  if(TESTS.length <= 1) return alert('Нельзя удалить единственный тест в системе.');
+  var t = findById(TESTS, curTestId);
+  if(!t) return;
+  if(!confirm('Удалить тест «'+t.name+'» со всеми его вопросами?')) return;
+  TESTS = TESTS.filter(function(x){ return x.id !== curTestId; });
+  curTestId = TESTS[0].id;
+  syncCurTestToQ();
+  U.forEach(function(u){ loadUserTestProgress(u); });
+  sv();
+  initPr();
+  updAccessBanners();
+}
+
+// Ручное добавление вопроса админом
+function initManualQuestionForm(){
+  var box = document.getElementById('mq-opts-box');
+  if(!box) return;
+  box.innerHTML = '';
+  for(var i=0;i<4;i++) addManualOptRow(i===0);
+}
+
+function addManualOptRow(isChecked){
+  var box = document.getElementById('mq-opts-box');
+  if(!box) return;
+  var idx = box.children.length + 1;
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;align-items:center;gap:8px';
+  row.innerHTML =
+    '<label style="display:flex;align-items:center;gap:4px;font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer">' +
+      '<input type="checkbox" class="mq-corr-chk"'+(isChecked?' checked':'')+'> Верный' +
+    '</label>' +
+    '<input type="text" class="inp mq-opt-inp" style="margin:0;flex:1" placeholder="Вариант ответа №'+idx+'...">' +
+    '<button type="button" class="btn btn-r" style="padding:6px 10px;font-size:12.5px" onclick="this.parentElement.remove()">✕</button>';
+  box.appendChild(row);
+}
+
+function saveManualQuestion(){
+  var qText = (document.getElementById('mq-q').value || '').trim();
+  var qType = document.getElementById('mq-t').value;
+  var qLaw = (document.getElementById('mq-l').value || '').trim() || 'Обоснование не указано';
+  if(!qText) return alert('Введите текст вопроса');
+
+  var rows = document.querySelectorAll('#mq-opts-box > div');
+  var opts = [], corr = [];
+  for(var i=0;i<rows.length;i++){
+    var txt = (rows[i].querySelector('.mq-opt-inp').value || '').trim();
+    var chk = rows[i].querySelector('.mq-corr-chk').checked;
+    if(txt){
+      if(chk) corr.push(opts.length);
+      opts.push(txt);
+    }
+  }
+  if(opts.length < 2) return alert('Добавьте минимум 2 варианта ответа');
+  if(!corr.length) return alert('Отметьте галочкой хотя бы один верный вариант ответа');
+  if(corr.length > 1) qType = 'MR';
+
+  Q.push({t:qType, q:qText, o:opts, c:corr, l:qLaw});
+  sv();
+  initPr();
+  document.getElementById('mq-q').value = '';
+  document.getElementById('mq-l').value = '';
+  initManualQuestionForm();
+  document.getElementById('db-m').textContent = 'Вопрос успешно добавлен! Всего вопросов в текущем тесте: '+Q.length;
+}
+
+function sameArr(a,b){
+  if(!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length) return false;
+  for(var i=0;i<a.length;i++){ if(b.indexOf(a[i])===-1) return false; }
+  return true;
+}
+
+function fmtDate(dStr){
+  if(!dStr) return '—';
+  var p = String(dStr).split('-');
+  return p.length===3 ? (p[2]+'.'+p[1]+'.'+p[0]) : dStr;
+}
+function fmtDuration(sec){
+  sec = Math.max(0, Math.floor(sec||0));
+  var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+  if(h>0) return h+' ч. '+m+' мин. '+s+' сек.';
+  return m+' мин. '+s+' сек.';
+}
+function twoDig(n){ return n < 10 ? '0'+n : ''+n; }
+function fmtMMSS(sec){
+  sec = Math.max(0, Math.floor(sec||0));
+  return twoDig(Math.floor(sec/60))+':'+twoDig(sec%60);
+}
+
+setInterval(function(){
+  if(!CU) return;
+  if(curTab==='pr'){
+    CU.pStarted = true;
+    CU.pTime = (CU.pTime||0)+1;
+    var el = document.getElementById('pr-time-spent');
+    if(el) el.textContent = 'Время: '+fmtDuration(CU.pTime);
+    queueSync(15000);
+  }
+  if(exActive){
+    CU.eStarted = true;
+    CU.eTime = (CU.eTime||0)+1;
+    queueSync(15000);
+  }
+}, 1000);
+
+function updAccessBanners(){
+  if(!CU) return;
+  var curTestObj = findById(TESTS, curTestId) || TESTS[0];
+  var dTxt = CU.r==='adm' ? 'Без ограничений' : ('до '+fmtDate(CU.d));
+  document.getElementById('pr-acc-date').textContent = 'Доступ: '+dTxt;
+  document.getElementById('ex-acc-date').textContent = 'Тестирование открыто: '+dTxt;
+  document.getElementById('pr-time-spent').textContent = 'Время: '+fmtDuration(CU.pTime||0);
+  document.getElementById('ui').textContent = CU.n+' ('+CU.b+'%)';
+  var exCnt = Math.min(50, Q.length);
+  document.getElementById('ex-title-h2').textContent = 'Пробный экзамен: '+(curTestObj ? curTestObj.name : '')+' ('+exCnt+' вопр.)';
+  document.getElementById('ex-pi').textContent = 'Билет включает '+exCnt+' случайных вопросов со свободной навигацией без подсказок. Время: 60 минут. Проходной порог: '+CU.b+'%.';
+}
+
+function showAuth(msg){
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth').style.display = 'flex';
+  document.getElementById('a-err').textContent = msg || '';
+}
+
+function doLogin(){
+  var errEl = document.getElementById('a-err');
+  errEl.textContent = '';
+  var u = String(document.getElementById('lu').value || '').trim().toLowerCase();
+  var p = String(document.getElementById('lp').value || '').trim();
+  if(!u) { errEl.textContent = 'Неверный логин или пароль'; return; }
+  loginWith(u, p);
+}
+
+function loginWith(u, p){
+  API.req('POST', '/api/login', {login:u, password:p}).then(applyState).catch(function(e){
+    showAuth(e.message);
+  });
+}
+
+function applyState(st){
+  if(st && st.auth === false){ showAuth(st.error || ''); return; }
+  TESTS = (Array.isArray(st.tests) && st.tests.length) ? st.tests : cloneObj(DTESTS);
+  F = Array.isArray(st.folders) ? st.folders : cloneObj(DF);
+  U = Array.isArray(st.users) ? st.users : [];
+  normalizeUsers();
+  var me = findById(U, st.me && st.me.id);
+  if(!me){ showAuth('Ошибка загрузки данных пользователя'); return; }
+  curTestId = Number(me.curTest) || TESTS[0].id;
+  syncCurTestToQ();
+  U.forEach(function(u){ if(u !== me) loadUserTestProgress(u); });
+  lastSent = {p:'', t:JSON.stringify(TESTS), f:JSON.stringify(F)};
+  document.getElementById('lp').value = '';
+  activateSession(me);
+}
+
+// --- Синхронизация с сервером ---
+var API = {
+  req: function(method, url, body){
+    var opt = {method:method, credentials:'same-origin', headers:{}};
+    if(body !== undefined){ opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    return fetch(url, opt).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        if(!r.ok){ var e = new Error(j.error || ('Ошибка сервера ('+r.status+')')); e.status = r.status; throw e; }
+        return j;
+      });
+    }, function(){ var e = new Error('Нет связи с сервером. Проверьте подключение к интернету'); e.status = 0; throw e; });
+  }
+};
+var lastSent = {p:'', t:'', f:''}, syncTimer = null, syncDue = 0, syncBusy = false;
+function progressPayload(){
+  var keys = ['pIdx','pOk','pErr','pAns','pStarted','pTime','eOk','eErr','eSt','eStarted','eTime','testsProgress'];
+  var o = {};
+  for(var i=0;i<keys.length;i++) o[keys[i]] = CU[keys[i]];
+  o.curTest = curTestId;
+  return o;
+}
+function queueSync(delay){
+  if(!CU) return;
+  delay = (delay == null) ? 300 : delay;
+  var due = Date.now() + delay;
+  if(syncTimer && syncDue <= due) return;
+  if(syncTimer) clearTimeout(syncTimer);
+  syncDue = due;
+  syncTimer = setTimeout(function(){ syncTimer = null; doSync(); }, delay);
+}
+function onSyncErr(e){
+  if(e && (e.status === 401 || e.status === 403)){ CU = null; showAuth(e.message === 'Требуется вход' ? 'Сессия завершена, войдите снова' : e.message); return; }
+  if(window.console) console.warn('Не удалось сохранить данные на сервере:', e && e.message);
+  queueSync(5000);
+}
+function doSync(){
+  if(!CU) return;
+  if(syncBusy){ queueSync(500); return; }
+  if(CU) saveUserTestProgress(CU);
+  var jobs = [];
+  var p = JSON.stringify(progressPayload());
+  if(p !== lastSent.p){
+    jobs.push(API.req('PUT','/api/me/progress', JSON.parse(p)).then(function(){ lastSent.p = p; }));
+  }
+  if(CU.r === 'adm'){
+    var t = JSON.stringify(TESTS);
+    if(t !== lastSent.t) jobs.push(API.req('PUT','/api/admin/tests', {tests:TESTS}).then(function(){ lastSent.t = t; }));
+    var f = JSON.stringify(F);
+    if(f !== lastSent.f) jobs.push(API.req('PUT','/api/admin/folders', {folders:F}).then(function(){ lastSent.f = f; }));
+  }
+  if(!jobs.length) return;
+  syncBusy = true;
+  Promise.all(jobs).then(function(){ syncBusy = false; }, function(e){ syncBusy = false; onSyncErr(e); });
+}
+function flushOnHide(){
+  if(!CU) return;
+  saveUserTestProgress(CU);
+  var p = JSON.stringify(progressPayload());
+  if(p !== lastSent.p && navigator.sendBeacon){
+    if(navigator.sendBeacon('/api/me/progress', new Blob([p], {type:'application/json'}))) lastSent.p = p;
+  }
+}
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flushOnHide(); });
+window.addEventListener('pagehide', flushOnHide);
+
+function refreshUsers(){
+  if(!CU || CU.r !== 'adm') return;
+  API.req('GET','/api/admin/users').then(function(j){
+    var list = Array.isArray(j.users) ? j.users : [];
+    U = list.map(function(u){ return u.id === CU.id ? CU : u; });
+    normalizeUsers();
+    U.forEach(function(u){ if(u !== CU) loadUserTestProgress(u); });
+    if(curTab === 'us') rUs();
+  }).catch(onSyncErr);
+}
+
+function activateSession(userObj){
+  CU = userObj;
+  loadUserTestProgress(CU);
+  document.getElementById('auth').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  var admEls = document.querySelectorAll('.adm');
+  for(var i=0;i<admEls.length;i++){
+    admEls[i].style.display = (CU.r === 'adm') ? '' : 'none';
+  }
+  if(CU.r !== 'adm' && (curTab === 'us' || curTab === 'db')) tab('st');
+  var qcEl = document.getElementById('qc');
+  if(qcEl) qcEl.textContent = Q.length;
+  renderTestSelectors();
+  updAccessBanners();
+  rFld();
+  initPr();
+  if(CU.r === 'adm') rUs();
+  sv();
+}
+
+function logout(){
+  sv();
+  if(syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+  doSync();
+  var done = function(){ location.reload(); };
+  setTimeout(function(){
+    API.req('POST','/api/logout').then(done, done);
+  }, 400);
+}
+
+function tab(k){
+  curTab = k;
+  var els = document.querySelectorAll('.sec,.tab');
+  for(var i=0;i<els.length;i++) els[i].classList.remove('act');
+  document.getElementById('s-'+k).classList.add('act');
+  document.getElementById('t-'+k).classList.add('act');
+  if(k==='pr' && CU){ CU.pStarted = true; updAccessBanners(); sv(); }
+  if(k==='ex' && CU) updAccessBanners();
+  if(k==='us' && CU && CU.r==='adm'){ rUs(); refreshUsers(); }
+}
+
+// 1. УЧЕБНЫЕ МАТЕРИАЛЫ
+function rFld(){
+  var b = document.getElementById('f-list'); b.innerHTML = '';
+  if(!Array.isArray(F) || !F.length) F = cloneObj(DF);
+  for(var i=0;i<F.length;i++){
+    var f = F[i];
+    if(!Array.isArray(f.items)) f.items = [];
+    var d = document.createElement('div'); d.className = 'f-card';
+    d.innerHTML = '<div onclick="opnFld('+f.id+')" style="flex:1">' +
+      '<div style="font-size:16px;font-weight:700;color:#0f243c">'+f.name+'</div>' +
+      '<div style="font-size:13.5px;color:#475569;margin-top:6px">Документов: '+f.items.length+'</div>' +
+    '</div>' +
+    (CU && CU.r==='adm' ? '<div style="display:flex;gap:6px;border-top:1px solid #cbd5e1;padding-top:8px">' +
+      '<button type="button" class="btn btn-o" style="padding:5px 8px;font-size:12.5px;flex:1" onclick="renFld('+f.id+')">Переименовать</button>' +
+      '<button type="button" class="btn btn-r" style="padding:5px 10px;font-size:12.5px" onclick="delFld('+f.id+')">Удалить</button>' +
+    '</div>' : '');
+    b.appendChild(d);
+  }
+}
+function addFld(){
+  var n = document.getElementById('nf-name').value.trim();
+  if(!n) return alert('Введите наименование раздела');
+  F.push({id:Date.now(),name:n,items:[]});
+  document.getElementById('nf-name').value = '';
+  sv(); rFld();
+}
+function renFld(id){
+  var f = findById(F, id); if(!f) return;
+  var n = prompt('Наименование раздела:', f.name);
+  if(n && n.trim()){ f.name = n.trim(); sv(); rFld(); }
+}
+function delFld(id){
+  if(confirm('Удалить выбранный раздел?')){
+    F = F.filter(function(x){return x.id!==id;});
+    sv(); rFld();
+  }
+}
+function opnFld(id){
+  curF = findById(F, id); if(!curF) return;
+  document.getElementById('f-root').style.display = 'none';
+  document.getElementById('f-inside').style.display = 'block';
+  document.getElementById('f-title').textContent = curF.name;
+  rstMat(); rMat();
+}
+function clsFld(){
+  document.getElementById('f-inside').style.display = 'none';
+  document.getElementById('f-root').style.display = 'block';
+  rFld();
+}
+function rMat(){
+  var b = document.getElementById('m-list');
+  b.innerHTML = curF.items.length ? '' : '<p style="color:#475569;font-size:15px">В данном разделе материалы отсутствуют.</p>';
+  for(var i=0;i<curF.items.length;i++){
+    var m = curF.items[i];
+    b.innerHTML += '<div style="border:1px solid #cbd5e1;border-left:4px solid #1e3a8a;padding:12px;border-radius:4px;margin-bottom:10px;background:#f8fafc">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+        '<b style="font-size:16px;color:#0f243c">'+m.title+'</b>' +
+        (CU && CU.r==='adm' ? '<div style="display:flex;gap:6px">' +
+          '<button type="button" class="btn btn-o" style="padding:4px 10px;font-size:12.5px" onclick="edtMat('+m.id+')">Редактировать</button>' +
+          '<button type="button" class="btn btn-r" style="padding:4px 10px;font-size:12.5px" onclick="delMat('+m.id+')">Удалить</button>' +
+        '</div>' : '') +
+      '</div>' +
+      (m.text ? '<div style="white-space:pre-wrap;font-size:15px;margin-top:8px;color:#1e293b;line-height:1.45">'+m.text+'</div>' : '') +
+      (m.file ? '<div style="margin-top:10px"><a class="btn btn-o" style="text-decoration:none;display:inline-block" href="'+m.file+'" download="'+m.fname+'">Скачать файл: '+m.fname+'</a></div>' : '') +
+    '</div>';
+  }
+}
+function edtMat(id){
+  var m = findById(curF.items, id); if(!m) return;
+  document.getElementById('e-mid').value = m.id;
+  document.getElementById('nm-t').value = m.title;
+  document.getElementById('nm-tx').value = m.text;
+  document.getElementById('m-ft').textContent = 'Редактирование материала:';
+  document.getElementById('m-can').style.display = 'inline-block';
+}
+function rstMat(){
+  document.getElementById('e-mid').value = '';
+  document.getElementById('nm-t').value = '';
+  document.getElementById('nm-tx').value = '';
+  document.getElementById('nm-f').value = '';
+  document.getElementById('m-ft').textContent = 'Добавить материал в раздел:';
+  document.getElementById('m-can').style.display = 'none';
+}
+function saveMat(){
+  var t = document.getElementById('nm-t').value.trim(), tx = document.getElementById('nm-tx').value.trim(), fi = document.getElementById('nm-f').files[0];
+  var eid = Number(document.getElementById('e-mid').value);
+  if(!t) return alert('Укажите наименование материала');
+  var fin = function(d,fn){
+    if(eid){
+      var m = findById(curF.items, eid);
+      if(m){ m.title = t; m.text = tx; if(d){ m.file = d; m.fname = fn; } }
+    } else {
+      curF.items.push({id:Date.now(),title:t,text:tx,file:d||"",fname:fn||""});
+    }
+    rstMat(); sv(); rMat();
+  };
+  if(fi){
+    fetch('/api/admin/files?name='+encodeURIComponent(fi.name), {method:'POST', credentials:'same-origin', headers:{'Content-Type': fi.type || 'application/octet-stream'}, body: fi})
+      .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ if(!r.ok) throw new Error(j.error || 'Ошибка загрузки файла'); fin(j.url, fi.name); }); })
+      .catch(function(e){ alert('Не удалось загрузить файл: '+e.message); });
+  }
+  else fin("","");
+}
+function delMat(id){
+  if(confirm('Удалить материал?')){
+    curF.items = curF.items.filter(function(x){return x.id!==id;});
+    sv(); rMat();
+  }
+}
+
+// 2. ВСЕ ВОПРОСЫ (СО СВОБОДНОЙ НАВИГАЦИЕЙ)
+function togglePrGrid(){
+  var w = document.getElementById('p-nav-wrap');
+  var btn = document.getElementById('pr-grid-btn');
+  if(!w) return;
+  if(w.style.display === 'none'){
+    w.style.display = 'block';
+    if(btn) btn.textContent = 'Скрыть панель номеров';
+  } else {
+    w.style.display = 'none';
+    if(btn) btn.textContent = 'Показать панель номеров';
+  }
+}
+
+function renderPrNavGrid(){
+  var grid = document.getElementById('p-nav-grid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  for(var i=0;i<PL.length;i++){
+    (function(idx){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'q-num';
+      btn.textContent = idx + 1;
+      if(idx === PI) btn.classList.add('cur');
+      var a = CU.pAns && CU.pAns[idx];
+      if(Array.isArray(a) && PL[idx]){
+        if(sameArr(a, PL[idx].c)) btn.classList.add('ans-ok');
+        else btn.classList.add('ans-err');
+      }
+      btn.onclick = function(){
+        PI = idx;
+        CU.pIdx = PI;
+        sv();
+        ldPr();
+      };
+      grid.appendChild(btn);
+    })(i);
+  }
+}
+
+function recalc(){
+  var ok = 0, err = 0;
+  if(!CU.pAns || typeof CU.pAns !== 'object') CU.pAns = {};
+  for(var k in CU.pAns){
+    var i = Number(k), a = CU.pAns[k];
+    if(PL[i] && Array.isArray(a)){ if(sameArr(a,PL[i].c)) ok++; else err++; }
+  }
+  CU.pOk = ok; CU.pErr = err;
+}
+function initPr(){
+  if(!Array.isArray(Q)) Q = [];
+  PL = Q.slice();
+  if(!CU.pAns || typeof CU.pAns !== 'object') CU.pAns = {};
+  if(CU.pIdx >= PL.length || CU.pIdx < 0) CU.pIdx = 0;
+  PI = CU.pIdx; recalc(); ldPr();
+}
+function jmpPr(){
+  var v = Number(document.getElementById('p-jmp').value);
+  if(!v || v < 1 || v > PL.length) return alert('Введите номер вопроса от 1 до '+PL.length);
+  PI = v - 1; CU.pIdx = PI; sv(); ldPr();
+}
+function resetPr(){
+  if(!confirm('Сбросить текущий прогресс и ответы по этому тесту?')) return;
+  CU.pIdx = 0; CU.pOk = 0; CU.pErr = 0; CU.pAns = {};
+  PL = Q.slice(); PI = 0; sv(); ldPr();
+}
+function ldPr(){
+  var x = PL[PI];
+  if(!x){
+    document.getElementById('p-inf').textContent = 'Вопрос 0 из 0';
+    document.getElementById('p-stat').innerHTML = '';
+    document.getElementById('p-q').textContent = 'В текущем тесте нет вопросов.';
+    document.getElementById('p-o').innerHTML = '';
+    document.getElementById('p-l').style.display = 'none';
+    document.getElementById('p-sub').style.display = 'none';
+    document.getElementById('p-ret').style.display = 'none';
+    document.getElementById('p-prev').disabled = true;
+    var db0 = document.getElementById('p-done-msg'); if(db0) db0.style.display = 'none';
+    renderPrNavGrid();
+    return;
+  }
+  var ans = CU.pAns[PI], done = Array.isArray(ans);
+  pSel = done ? ans.slice() : [];
+  var totalAnswered = Object.keys(CU.pAns||{}).length;
+  var allDone = PL.length > 0 && totalAnswered >= PL.length;
+  var doneBanner = document.getElementById('p-done-msg');
+  if(doneBanner){
+    if(allDone){
+      doneBanner.style.display = 'block';
+      doneBanner.innerHTML = 'Поздравляем, вы прошли все вопросы! (Правильных ответов: '+CU.pOk+' из '+PL.length+')';
+    } else {
+      doneBanner.style.display = 'none';
+    }
+  }
+
+  document.getElementById('p-inf').textContent = 'Вопрос '+(PI+1)+' из '+PL.length;
+  var jEl = document.getElementById('p-jmp'); if(jEl) jEl.value = PI+1;
+  document.getElementById('p-stat').innerHTML = '<span style="color:#15803d;font-weight:700">Верно: '+CU.pOk+'</span> &nbsp;|&nbsp; <span style="color:#991b1b;font-weight:700">Ошибок: '+CU.pErr+'</span>';
+  document.getElementById('p-prev').disabled = (PI===0);
+  document.getElementById('p-q').textContent = x.q;
+
+  renderPrNavGrid();
+
+  var b = document.getElementById('p-o'); b.innerHTML = '';
+  (x.o||[]).forEach(function(t,i){
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt';
+    var isS = pSel.indexOf(i) !== -1;
+    var indClass = x.t==='MR' ? 'opt-ind check' : 'opt-ind radio';
+    btn.innerHTML = '<span class="'+indClass+'">'+(isS?'+':'')+'</span><span>'+t+'</span>';
+    if(done){
+      btn.disabled = true;
+      if((x.c||[]).indexOf(i) !== -1){ btn.classList.add('ok'); btn.children[0].textContent = '+'; }
+      else if(isS){ btn.classList.add('err'); btn.children[0].textContent = '–'; }
+    } else {
+      btn.onclick = function(){
+        if(x.t==='MC'){ pSel = [i]; showPrRes(); }
+        else {
+          if(pSel.indexOf(i)!==-1){ pSel = pSel.filter(function(v){return v!==i;}); btn.classList.remove('sel'); btn.children[0].textContent = ''; }
+          else { pSel.push(i); btn.classList.add('sel'); btn.children[0].textContent = '+'; }
+        }
+      };
+    }
+    b.appendChild(btn);
+  });
+  document.getElementById('p-sub').style.display = (!done && x.t==='MR') ? 'inline-flex' : 'none';
+  document.getElementById('p-ret').style.display = done ? 'inline-flex' : 'none';
+  var l = document.getElementById('p-l');
+  if(done){ l.innerHTML = '<b>Обоснование:</b> '+(x.l||''); l.style.display = 'block'; }
+  else l.style.display = 'none';
+}
+function chkPrMR(){ if(!pSel.length) return alert('Выберите вариант ответа'); showPrRes(); }
+function showPrRes(){
+  CU.pStarted = true;
+  CU.pAns[PI] = pSel.slice(); recalc();
+  CU.pIdx = PI;
+  sv(); ldPr();
+  var totalAnswered = Object.keys(CU.pAns||{}).length;
+  if(PL.length > 0 && totalAnswered === PL.length){
+    setTimeout(function(){ alert('Поздравляем, вы прошли все вопросы!'); }, 100);
+  }
+}
+function pvPr(){ if(PI>0){ PI--; CU.pIdx = PI; sv(); ldPr(); } }
+function nxPr(){
+  if(PI+1<PL.length){ PI++; CU.pIdx = PI; sv(); ldPr(); }
+  else alert('Вы находитесь на последнем вопросе. Вы можете выбрать любой другой вопрос на панели номеров выше.');
+}
+function retryPr(){ delete CU.pAns[PI]; recalc(); CU.pIdx = PI; sv(); ldPr(); }
+
+// 3. ПРОБНЫЙ ЭКЗАМЕН (СО СВОБОДНОЙ НАВИГАЦИЕЙ ПО ЛЮБЫМ ВОПРОСАМ БИЛЕТА)
+function stEx(){
+  if(!Q.length) return alert('В текущем тесте нет вопросов');
+  EL = Q.slice().sort(function(){return Math.random()-.5;}).slice(0,Math.min(50,Q.length));
+  EI = 0; EO = 0; EE = []; eAnsMap = {};
+  exRemSec = EXAM_DURATION_SEC;
+  exActive = true;
+  CU.eStarted = true;
+  CU.eSt = 'В процессе';
+  sv();
+  if(exTimerInt) clearInterval(exTimerInt);
+  updExTimerUI();
+  exTimerInt = setInterval(function(){
+    exRemSec--;
+    updExTimerUI();
+    if(exRemSec<=0){
+      clearInterval(exTimerInt);
+      exTimerInt = null;
+      alert('Время пробного экзамена (60 минут) истекло. Экзамен завершен автоматически.');
+      fnEx();
+    }
+  },1000);
+  document.getElementById('ex-0').style.display = 'none';
+  document.getElementById('ex-2').style.display = 'none';
+  document.getElementById('ex-1').style.display = 'block';
+  ldEx();
+}
+function updExTimerUI(){
+  var tEl = document.getElementById('e-tmr');
+  if(!tEl) return;
+  tEl.textContent = 'Осталось: '+fmtMMSS(exRemSec);
+  if(exRemSec<=300) tEl.classList.add('danger');
+  else tEl.classList.remove('danger');
+}
+function renderExNavGrid(){
+  var grid = document.getElementById('e-nav-grid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  var answeredCount = 0;
+  for(var i=0;i<EL.length;i++){
+    if(Array.isArray(eAnsMap[i]) && eAnsMap[i].length > 0) answeredCount++;
+    (function(idx){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'q-num';
+      btn.textContent = idx + 1;
+      if(idx === EI) btn.classList.add('cur');
+      if(Array.isArray(eAnsMap[idx]) && eAnsMap[idx].length > 0) btn.classList.add('ans-done');
+      btn.onclick = function(){
+        if(eSel.length > 0) eAnsMap[EI] = eSel.slice();
+        EI = idx;
+        ldEx();
+      };
+      grid.appendChild(btn);
+    })(i);
+  }
+  var cntEl = document.getElementById('e-ans-cnt');
+  if(cntEl) cntEl.textContent = '(Отвечено: '+answeredCount+' из '+EL.length+')';
+}
+function ldEx(){
+  var x = EL[EI];
+  eSel = Array.isArray(eAnsMap[EI]) ? eAnsMap[EI].slice() : [];
+  document.getElementById('e-inf').textContent = 'Вопрос '+(EI+1)+' из '+EL.length;
+  document.getElementById('e-prev').disabled = (EI === 0);
+  document.getElementById('e-q').textContent = x.q;
+  renderExNavGrid();
+
+  var b = document.getElementById('e-o'); b.innerHTML = '';
+  x.o.forEach(function(t,i){
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt';
+    var isS = eSel.indexOf(i) !== -1;
+    if(isS) btn.classList.add('sel');
+    var indClass = x.t==='MR' ? 'opt-ind check' : 'opt-ind radio';
+    btn.innerHTML = '<span class="'+indClass+'">'+(isS?'+':'')+'</span><span>'+t+'</span>';
+    btn.onclick = function(){
+      if(x.t==='MC'){
+        eSel = [i];
+        eAnsMap[EI] = eSel.slice();
+        for(var k=0;k<b.children.length;k++){
+          b.children[k].classList.remove('sel');
+          b.children[k].children[0].textContent='';
+        }
+        btn.classList.add('sel'); btn.children[0].textContent = '+';
+        renderExNavGrid();
+      } else {
+        if(eSel.indexOf(i)!==-1){ eSel = eSel.filter(function(v){return v!==i;}); btn.classList.remove('sel'); btn.children[0].textContent=''; }
+        else { eSel.push(i); btn.classList.add('sel'); btn.children[0].textContent='+'; }
+        if(eSel.length > 0) eAnsMap[EI] = eSel.slice();
+        else delete eAnsMap[EI];
+        renderExNavGrid();
+      }
+    };
+    b.appendChild(btn);
+  });
+}
+function pvEx(){
+  if(eSel.length > 0) eAnsMap[EI] = eSel.slice();
+  if(EI > 0){ EI--; ldEx(); }
+}
+function nxEx(){
+  if(eSel.length > 0) eAnsMap[EI] = eSel.slice();
+  if(EI + 1 < EL.length){
+    EI++; ldEx();
+  } else {
+    confirmFinishEx();
+  }
+}
+function confirmFinishEx(){
+  if(eSel.length > 0) eAnsMap[EI] = eSel.slice();
+  var answeredCount = 0;
+  for(var i=0;i<EL.length;i++){
+    if(Array.isArray(eAnsMap[i]) && eAnsMap[i].length > 0) answeredCount++;
+  }
+  if(answeredCount < EL.length){
+    if(!confirm('Вы ответили на '+answeredCount+' из '+EL.length+' вопросов. Завершить экзамен сейчас?')) return;
+  }
+  fnEx();
+}
+function fnEx(){
+  exActive = false;
+  if(exTimerInt){ clearInterval(exTimerInt); exTimerInt = null; }
+  EO = 0; EE = [];
+  for(var i=0;i<EL.length;i++){
+    var x = EL[i];
+    var uAns = eAnsMap[i];
+    if(Array.isArray(uAns) && uAns.length > 0 && sameArr(uAns, x.c)){
+      EO++;
+    } else {
+      var uTxt = (Array.isArray(uAns) && uAns.length > 0)
+        ? uAns.map(function(idx){return x.o[idx];}).join('; ')
+        : 'Ответ не предоставлен';
+      EE.push({q:x.q, u:uTxt, c:x.c.map(function(idx){return x.o[idx];}).join('; '), l:x.l});
+    }
+  }
+  var attemptSec = Math.max(1, EXAM_DURATION_SEC - exRemSec);
+  document.getElementById('ex-1').style.display = 'none';
+  var r = document.getElementById('ex-2'); r.style.display = 'block';
+  var err = EL.length - EO, p = Math.round(EO/EL.length*100), need = Number(CU.b||DEFAULT_PASS_THRESHOLD), pass = p>=need;
+  CU.eOk = EO; CU.eErr = err; CU.eSt = pass ? ('Сдан ('+p+'%)') : ('Не сдан ('+p+'%)');
+  sv(); if(CU.r==='adm') rUs();
+
+  var statusTitle = pass
+    ? '<span style="color:#15803d">Вы прошли экзамен успешно</span>'
+    : '<span style="color:#991b1b">Экзамен не пройден, попробуйте еще раз</span>';
+
+  r.innerHTML = '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:5px solid '+(pass?'#15803d':'#991b1b')+';padding:14px;border-radius:4px;margin-bottom:12px">' +
+    '<h3 style="line-height:1.35;font-size:19px">'+statusTitle+'</h3>' +
+    '<div style="font-size:16px;margin-top:6px;font-weight:700;color:#0f243c">Количество правильных ответов: '+EO+' из '+EL.length+' ('+p+'%)</div>' +
+    '<div style="font-size:14.5px;margin-top:4px;color:#334155">Ошибочных ответов: '+err+' &nbsp;|&nbsp; Проходной порог: '+need+'% &nbsp;|&nbsp; Время: '+fmtDuration(attemptSec)+'</div>' +
+    '<button type="button" class="btn" style="margin-top:10px" onclick="stEx()">Пройти пробный экзамен повторно</button>' +
+  '</div>';
+  if(EE.length){
+    r.innerHTML += '<h3 style="margin:12px 0 8px">Протокол допущенных ошибок ('+EE.length+'):</h3>';
+    EE.forEach(function(m,i){
+      r.innerHTML += '<div style="border:1px solid #cbd5e1;border-left:4px solid #991b1b;background:#fff;padding:10px 12px;margin-top:8px;border-radius:4px;font-size:14.5px;line-height:1.4">' +
+        '<b style="color:#0f243c">'+(i+1)+'. '+m.q+'</b>' +
+        '<div style="color:#991b1b;margin-top:4px">Ваш ответ: '+m.u+'</div>' +
+        '<div style="color:#15803d;font-weight:700;margin-top:2px">Верный ответ: '+m.c+'</div>' +
+        '<div style="color:#0f243c;margin-top:4px;background:#f8fafc;padding:6px 8px;border-radius:4px;font-size:13.5px">Обоснование: '+m.l+'</div>' +
+      '</div>';
+    });
+  }
+}
+
+// 4. УЧЕНИКИ И СТАТИСТИКА
+function addU(){
+  var n = document.getElementById('un').value.trim(), l = document.getElementById('ul').value.trim();
+  if(!n||!l) return alert('Заполните поля ФИО и Логин');
+  API.req('POST','/api/admin/users',{
+    n:n,l:l,
+    p:document.getElementById('up').value.trim(),
+    m:document.getElementById('um').value.trim(),
+    d:document.getElementById('ud').value,
+    b:Number(document.getElementById('ub').value)||DEFAULT_PASS_THRESHOLD
+  }).then(function(j){
+    U.push(j.user); normalizeUsers(); loadUserTestProgress(j.user);
+    sv(); rUs();
+  }).catch(function(e){ alert(e.message); });
+}
+function rUs(){
+  var t = document.getElementById('ut'); t.innerHTML = '';
+  U.filter(function(x){return x.r!=='adm';}).forEach(function(u){
+    var ex = new Date() > new Date(u.d+'T23:59:59');
+    var ansCnt = (u.pOk||0) + (u.pErr||0);
+    var prStarted = u.pStarted || ansCnt>0 || (u.pIdx||0)>0 || (u.pTime||0)>0;
+    var prStatus = prStarted
+      ? (ansCnt>=Q.length && Q.length>0 ? '<span style="color:#15803d;font-weight:700">Завершен</span>' : '<span style="color:#1e3a8a;font-weight:700">Начал</span>')
+      : '<span style="color:#64748b;font-weight:600">Не приступал</span>';
+
+    var exStarted = u.eStarted || (u.eTime||0)>0 || (u.eSt && u.eSt!=='Не сдавал');
+    var exStatusBadge = exStarted
+      ? '<span style="color:#1e3a8a;font-weight:700">Начал</span> ('+(u.eSt||'В процессе')+')'
+      : '<span style="color:#64748b;font-weight:600">Не приступал</span>';
+
+    t.innerHTML += '<tr>' +
+      '<td><b>'+u.n+'</b></td>' +
+      '<td>Логин: <b>'+u.l+'</b><br>Пароль: '+u.p+'</td>' +
+      '<td>'+(u.m||'—')+'</td>' +
+      '<td><input type="date" class="inp" style="margin:0;padding:4px 6px;font-size:13px" value="'+u.d+'" onchange="updU('+u.id+',\'d\',this.value)"></td>' +
+      '<td><input type="number" min="1" max="100" value="'+(u.b||DEFAULT_PASS_THRESHOLD)+'" style="width:56px;padding:4px;font-size:13.5px" onchange="updU('+u.id+',\'b\',Number(this.value))">%</td>' +
+      '<td style="font-weight:700;color:'+(ex?'#991b1b':'#15803d')+'">'+(ex?'Закрыт':'Открыт')+'<br><small style="color:#475569;font-weight:400">до '+fmtDate(u.d)+'</small></td>' +
+      '<td>' +
+        prStatus+' | '+fmtDuration(u.pTime||0)+'<br>' +
+        '<span style="color:#15803d;font-weight:700">+'+(u.pOk||0)+'</span> / <span style="color:#991b1b;font-weight:700">-'+(u.pErr||0)+'</span> (№'+((u.pIdx||0)+1)+' из '+Q.length+')' +
+      '</td>' +
+      '<td>' +
+        exStatusBadge+'<br>' +
+        fmtDuration(u.eTime||0)+' | <span style="color:#15803d;font-weight:700">+'+(u.eOk||0)+'</span> / <span style="color:#991b1b;font-weight:700">-'+(u.eErr||0)+'</span>' +
+      '</td>' +
+      '<td>' +
+        '<div style="display:flex;gap:4px;flex-direction:column">' +
+          '<button type="button" class="btn btn-o" style="padding:4px 8px;font-size:12px" onclick="location.href=\'mailto:'+u.m+'?subject=Доступ к порталу обучения ЦОК Строители Башкирии&body=Логин: '+u.l+'%0D%0AПароль: '+u.p+'%0D%0AТестирование открыто до: '+fmtDate(u.d)+'\'">Письмо</button>' +
+          '<button type="button" class="btn btn-r" style="padding:4px 8px;font-size:12px" onclick="delUser('+u.id+')">Удалить</button>' +
+        '</div>' +
+      '</td>' +
+    '</tr>';
+  });
+}
+function delUser(id){
+  API.req('DELETE','/api/admin/users/'+id).then(function(){
+    U = U.filter(function(x){return x.id!==id;});
+    sv(); rUs();
+  }).catch(function(e){ alert(e.message); });
+}
+function updU(id,k,v){
+  var u = findById(U, id);
+  if(u){
+    u[k] = v; sv(); rUs();
+    if(CU && CU.id===id) updAccessBanners();
+    var body = {}; body[k] = v;
+    API.req('PATCH','/api/admin/users/'+id, body).catch(function(e){ alert(e.message); refreshUsers(); });
+  }
+}
+function mailAll(){
+  location.href = 'mailto:?bcc='+U.filter(function(x){return x.r!=='adm'&&x.m;}).map(function(x){return x.m;}).join(',')+'&subject=Доступ к порталу обучения ЦОК Строители Башкирии';
+}
+
+// 5. ЗАГРУЗКА ВОПРОСОВ ИЗ EXCEL (ФАЙЛОМ ИЛИ ТЕКСТОМ)
+function parseExcelRows(rw){
+  var o = [];
+  for(var i=0;i<rw.length;i++){
+    var row = rw[i];
+    if(!Array.isArray(row)) continue;
+    var r0 = String(row[0]||'').trim(), r1 = String(row[1]||'').trim(), r2 = String(row[2]||'').trim();
+    if(!r0 && !r1 && !r2) continue;
+    if(r1.toLowerCase()==='текст вопроса' || r0.toLowerCase()==='тип вопроса') continue;
+
+    var c0 = r0.toUpperCase();
+    var isTypeCol = (c0==='MC' || c0==='MR' || c0==='МС' || c0==='МR');
+    var qT = r1 || (!isTypeCol && r0.length>10 ? r0 : '') || r2;
+    if(!qT) continue;
+
+    var opts = [], corr = [], sc = 5, has5to14 = false;
+    for(var k=5;k<=14;k++){
+      if(String(row[k]||'').trim()!==''){ has5to14 = true; break; }
+    }
+    if(!has5to14) sc = (r1 ? 2 : 3);
+    for(var p=2;p<sc;p++){
+      var pv = String(row[p]||'').trim();
+      if(pv && (pv.indexOf('*')===0 || pv.indexOf('+*')===0)){ sc = p; break; }
+    }
+
+    for(var c=sc;c<=14;c++){
+      var v = String(row[c]||'').trim(); if(!v) continue;
+      if(v.indexOf('*')===0 || v.indexOf('+*')===0){
+        v = v.replace(/^[\+\*]+\s*/,'').trim();
+        corr.push(opts.length);
+      }
+      opts.push(v);
+    }
+    if(opts.length){
+      if(!corr.length) corr = [0];
+      var laws = [];
+      for(var l=15;l<=21;l++){
+        var lv = String(row[l]||'').trim();
+        if(lv) laws.push(lv);
+      }
+      var law = laws.length ? laws.join(' | ') : 'Обоснование не указано';
+      o.push({t:(c0==='MR'||c0==='МR'||corr.length>1)?'MR':'MC',q:qT,o:opts,c:corr,l:law});
+    }
+  }
+  return o;
+}
+
+function getXlMode(){
+  var radios = document.querySelectorAll('input[name="xl-mode"]');
+  for(var i=0;i<radios.length;i++){
+    if(radios[i].checked) return radios[i].value;
+  }
+  return 'replace';
+}
+
+function applyNewQuestions(o, tr){
+  var mode = getXlMode();
+  if(mode === 'append'){
+    Q = Q.concat(o);
+  } else {
+    Q = o;
+    U.forEach(function(u){
+      u.pIdx=0; u.pAns={}; u.pOk=0; u.pErr=0;
+      if(u.testsProgress && u.testsProgress[curTestId]){
+        u.testsProgress[curTestId] = {pIdx:0,pOk:0,pErr:0,pAns:{}};
+      }
+    });
+  }
+  var t = findById(TESTS, curTestId);
+  if(t) t.questions = Q;
+  if(mode !== 'append') API.req('POST','/api/admin/tests/'+curTestId+'/reset-progress').catch(onSyncErr);
+  sv(); initPr(); updAccessBanners();
+  document.getElementById('db-m').textContent = 'Загрузка завершена успешно. Загружено вопросов: '+o.length+' шт. (всего в текущем тесте: '+Q.length+' шт., обработано строк: '+tr+')';
+}
+
+function upPaste(){
+  var raw = document.getElementById('xl-paste').value.trim();
+  if(!raw) return alert('Сначала вставьте скопированные строки из Excel в текстовое поле');
+  var rows = raw.split(/\r?\n/).map(function(line){ return line.split('\t'); });
+  var o = parseExcelRows(rows);
+  if(!o.length) return alert('Не удалось распознать вопросы из вставленного текста');
+  applyNewQuestions(o, rows.length);
+}
+
+function fixRange(ws){
+  var mR = 0, mC = 0;
+  for(var k in ws){
+    if(k[0]!=='!'){
+      var c = XLSX.utils.decode_cell(k);
+      if(c.r>mR) mR = c.r;
+      if(c.c>mC) mC = c.c;
+    }
+  }
+  if(mR>0) ws['!ref'] = XLSX.utils.encode_range({s:{r:0,c:0},e:{r:mR,c:Math.max(mC,30)}});
+}
+
+function upXl(e){
+  var f = e.target.files[0]; if(!f) return;
+  if(typeof XLSX === 'undefined'){
+    return alert('Библиотека Excel недоступна без интернета. Скопируйте строки в Excel (Ctrl+A -> Ctrl+C) и вставьте в текстовое поле ниже (Способ 2).');
+  }
+  var r = new FileReader();
+  r.onload = function(ev){
+    var wb = XLSX.read(new Uint8Array(ev.target.result),{type:'array'}), o = [], tr = 0;
+    wb.SheetNames.forEach(function(sn){
+      var ws = wb.Sheets[sn]; fixRange(ws);
+      var rw = XLSX.utils.sheet_to_json(ws,{header:1,defval:'',blankrows:true});
+      tr += rw.length;
+      o = o.concat(parseExcelRows(rw));
+    });
+    if(!o.length) return alert('Вопросы в файле не обнаружены');
+    applyNewQuestions(o, tr);
+  };
+  r.readAsArrayBuffer(f);
+}
+
+function clrDb(){
+  if(confirm('Сбросить вопросы текущего теста к базовым 5 вопросам?')){
+    Q = cloneObj(DQ);
+    var t = findById(TESTS, curTestId);
+    if(t) t.questions = Q;
+    U.forEach(function(u){
+      u.pIdx=0; u.pAns={}; u.pOk=0; u.pErr=0;
+      if(u.testsProgress && u.testsProgress[curTestId]){
+        u.testsProgress[curTestId] = {pIdx:0,pOk:0,pErr:0,pAns:{}};
+      }
+    });
+    API.req('POST','/api/admin/tests/'+curTestId+'/reset-progress').catch(onSyncErr);
+    sv(); initPr(); updAccessBanners();
+    document.getElementById('db-m').textContent = 'Вопросы текущего теста возвращены к исходному состоянию (5 базовых вопросов)';
+  }
+}
+
+function delCurQuestion(){
+  if(!CU || CU.r !== 'adm' || !PL[PI]) return;
+  if(!confirm('Удалить вопрос №'+(PI+1)+' из текущего теста?')) return;
+  var idx = PI, tid = curTestId;
+  API.req('POST','/api/admin/tests/'+tid+'/remove-question', {index:idx}).then(function(j){
+    var t = findById(TESTS, tid);
+    if(t && Array.isArray(j.questions)) t.questions = j.questions;
+    syncCurTestToQ();
+    lastSent.t = JSON.stringify(TESTS);
+    shiftAns(CU, idx);
+    if(CU.pIdx >= Q.length) CU.pIdx = Math.max(0, Q.length-1);
+    sv(); initPr(); updAccessBanners();
+  }).catch(function(e){ alert(e.message); });
+}
+function shiftAns(u, idx){
+  var na = {};
+  for(var k in (u.pAns||{})){
+    var i = Number(k);
+    if(i < idx) na[i] = u.pAns[k]; else if(i > idx) na[i-1] = u.pAns[k];
+  }
+  u.pAns = na;
+  saveUserTestProgress(u);
+}
+function delAllQuestions(){
+  if(!confirm('Удалить ВСЕ вопросы текущего теста? Действие необратимо.')) return;
+  Q = [];
+  var t = findById(TESTS, curTestId);
+  if(t) t.questions = Q;
+  U.forEach(function(u){
+    u.pIdx=0; u.pAns={}; u.pOk=0; u.pErr=0;
+    if(u.testsProgress) u.testsProgress[curTestId] = {pIdx:0,pOk:0,pErr:0,pAns:{}};
+  });
+  API.req('POST','/api/admin/tests/'+curTestId+'/reset-progress').catch(onSyncErr);
+  sv(); initPr(); updAccessBanners();
+  document.getElementById('db-m').textContent = 'Все вопросы текущего теста удалены';
+}
+
+initManualQuestionForm();
+(function boot(){
+  API.req('GET','/api/state').then(applyState).catch(function(e){
+    showAuth(e.status === 401 ? '' : e.message);
+  });
+})();
+</script>
+</body>
+</html>
