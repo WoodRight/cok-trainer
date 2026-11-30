@@ -107,7 +107,8 @@ DATABASE_URL='<строка новой базы>' node scripts/import-data.js du
 В другом окне: tuna login (один раз), затем  tuna http 3000 --subdomain=<ваш бесплатный поддомен>
 Компьютер должен быть включён; данные лежат в Neon, поэтому при выключении ПК ничего не теряется.
 
-## Render / Neon (старое)
-- Render: web service `cok-trainer-7q9t` из `render.yaml` (Blueprint exs-dc6gam7f3r2c73a0mr40), DATABASE_URL и ADMIN_PASSWORD заданы вручную.
-- Render-база `cok-trainer-db` не используется (удалять или нет — решает владелец).
-- Смена пароля admin в любом варианте: поменять `ADMIN_PASSWORD` и перезапустить приложение.
+## Render / Neon (старое) — отключено 30.11.2026
+- Neon-проект `cok-trainer` удалён 30.11.2026 (финальная выгрузка совпала с данными, перенесёнными на VPS).
+- Render: web service `cok-trainer-7q9t` и база `cok-trainer-db` подлежат удалению в Render Dashboard
+  (Settings → Delete). После удаления Neon старый сайт без базы не работает.
+- `render.yaml`, `amvera.yml` и раздел про бесплатные варианты оставлены справочно.
