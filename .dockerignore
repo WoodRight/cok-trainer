@@ -1,0 +1,7 @@
+node_modules
+.git
+.env
+*.log
+mockup-original.html
+patch.py
+dump*.json
