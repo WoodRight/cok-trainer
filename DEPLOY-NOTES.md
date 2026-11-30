@@ -46,6 +46,35 @@ DATABASE_URL='<строка новой базы>' node scripts/import-data.js du
 ```
 Перед финальным переносом предупредить учеников: прогресс, сделанный на старом адресе после выгрузки, не перенесётся.
 
+## Бесплатные варианты (без оплаты хостинга), база остаётся в Neon
+
+Проверено 30.11.2026 с российской ноды check-host (Санкт-Петербург): *.onrender.com и render.com — обрыв соединения (Broken pipe), из Казахстана открываются; Neon (TCP 5432) — доступен; Yandex Cloud — доступен.
+
+### A. Yandex Cloud Serverless Containers (free tier: 1 млн вызовов, 10 ГБ×ч RAM, 5 vCPU×ч в месяц)
+Образ — тот же Dockerfile, порт приложение берёт из переменной PORT (её задаёт Yandex).
+1. Платёжный аккаунт физлица с банковской картой РФ (дают стартовый грант на 60 дней).
+2. Создать реестр Container Registry, собрать и загрузить образ:
+   yc container registry create --name cok
+   yc container registry configure-docker
+   docker build -t cr.yandex/<ID_реестра>/cok-trainer:1 . && docker push cr.yandex/<ID_реестра>/cok-trainer:1
+3. Создать контейнер и ревизию (0.5–1 vCPU, 512 МБ, concurrency 4–8, таймаут 30 с), переменные:
+   DATABASE_URL (строка Neon), ADMIN_PASSWORD, APP_SECRET не нужен (ключ хранится в базе).
+   yc serverless container create --name cok-trainer
+   yc serverless container revision deploy --container-name cok-trainer --image cr.yandex/<ID>/cok-trainer:1 \
+     --cores 1 --core-fraction 100 --memory 512MB --concurrency 8 --execution-timeout 30s \
+     --environment DATABASE_URL='...',ADMIN_PASSWORD='...'
+   yc serverless container allow-unauthenticated-invoke --name cok-trainer
+4. Адрес сайта: https://<id>.containers.yandexcloud.net/ (из вывода `yc serverless container get`).
+Ограничения: запрос/ответ не больше 3,5 МБ (файлы материалов больше ~3 МБ не загрузятся), первый заход после простоя — холодный старт пару секунд.
+
+### B. Компьютер в Уфе + бесплатный туннель tuna.am (адрес вида <имя>.ru.tuna.am)
+На компьютере: Node.js 22, затем в папке проекта
+   npm ci --omit=dev
+   set DATABASE_URL=...   (строка Neon)   и   set ADMIN_PASSWORD=...
+   node server.js
+В другом окне: tuna login (один раз), затем  tuna http 3000 --subdomain=<ваш бесплатный поддомен>
+Компьютер должен быть включён; данные лежат в Neon, поэтому при выключении ПК ничего не теряется.
+
 ## Render / Neon (старое)
 - Render: web service `cok-trainer-7q9t` из `render.yaml` (Blueprint exs-dc6gam7f3r2c73a0mr40), DATABASE_URL и ADMIN_PASSWORD заданы вручную.
 - Render-база `cok-trainer-db` не используется (удалять или нет — решает владелец).
