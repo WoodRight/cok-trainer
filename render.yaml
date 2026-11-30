@@ -1,12 +1,4 @@
-databases:
-  - name: cok-trainer-db
-    plan: free
-    region: frankfurt
-    databaseName: cok_trainer_db
-    user: cok_trainer_db_user
-    postgresMajorVersion: "17"
-    ipAllowList: []
-
+# Веб-сервис на бесплатном тарифе Render. База — Neon (PostgreSQL), строка подключения задаётся вручную в DATABASE_URL.
 services:
   - type: web
     name: cok-trainer
@@ -22,8 +14,6 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: DATABASE_URL
-        fromDatabase:
-          name: cok-trainer-db
-          property: connectionString
+        sync: false
       - key: ADMIN_PASSWORD
         sync: false
