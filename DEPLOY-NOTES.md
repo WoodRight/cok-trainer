@@ -1,9 +1,40 @@
 # Деплой портала ЦОК
 
-Сейчас: Render (web, https://cok-trainer-7q9t.onrender.com) + Neon (БД, проект `cok-trainer`, aws-eu-central-1).
-Из части сетей РФ Render не открывается, поэтому подготовлен переезд на российский хостинг.
+## Сейчас (основной): VPS Beget 155.212.134.65 — https://exam.nokufa.ru
+Ubuntu 24.04, Docker (официальный репо), каталог `/opt/cok-trainer`: docker-compose (postgres 17 + app + Caddy),
+`restart: unless-stopped`, Docker включён в автозапуск. ufw: открыты 22/80/443; fail2ban (sshd).
+Секреты — только в `/opt/cok-trainer/.env` (chmod 600): DOMAIN, POSTGRES_PASSWORD, ADMIN_PASSWORD, SERVER_IP.
+`SERVER_IP` временно включает доступ по http://<IP>; когда заработает HTTPS на домене — удалить строку из .env и `docker compose up -d caddy`.
+Сертификат Let's Encrypt Caddy получает и продлевает сам, как только A-запись домена указывает на сервер.
 
-## Вариант 1 (рекомендуемый): Amvera Cloud — без администрирования сервера
+### Обновление кода
+Репозиторий приватный, на сервере нет git-доступа — код копируется с рабочей машины:
+```
+rsync -az --delete --exclude node_modules --exclude .git --exclude .env --exclude backups ./ root@155.212.134.65:/opt/cok-trainer/
+ssh root@155.212.134.65 'cd /opt/cok-trainer && docker compose up -d --build && docker image prune -f'
+```
+(если на сервере настроен git-клон с deploy key: `git pull && docker compose up -d --build`)
+
+### Бэкапы
+`/etc/cron.d/cok-backup` — каждый день в 21:30 UTC (02:30 Екатеринбург) `deploy/backup.sh`:
+`backups/cok-ГГГГ-ММ-ДД.sql.gz`, хранятся 7 последних. Лог: `/var/log/cok-backup.log`.
+Скачать себе: `scp root@155.212.134.65:/opt/cok-trainer/backups/cok-*.sql.gz .`
+
+Восстановление из бэкапа (заменяет текущие данные):
+```
+cd /opt/cok-trainer
+docker compose stop app
+docker compose exec -T db psql -U cok -d postgres -c "DROP DATABASE cok WITH (FORCE)" -c "CREATE DATABASE cok OWNER cok"
+gunzip -c backups/cok-2026-11-30.sql.gz | docker compose exec -T db psql -U cok -d cok
+docker compose start app
+```
+
+### Логи и статус
+`docker compose ps`, `docker compose logs app --tail 50`, `docker compose logs caddy --tail 50`.
+
+## Другие варианты (справочно)
+
+## Вариант 1: Amvera Cloud — без администрирования сервера
 Что нужно: приложение по Dockerfile (файл `amvera.yml` уже в репо, порт 3000) + управляемый PostgreSQL.
 Цена: приложение «Начальный» 290 ₽/мес + PostgreSQL «Начальный» 290 ₽/мес + диск БД 18 ₽/ГБ ≈ 600 ₽/мес.
 Тариф «Пробный» (100 МБ ОЗУ) для Node.js мал — берём «Начальный». Без засыпания, бесплатный домен *.amvera.io с HTTPS.

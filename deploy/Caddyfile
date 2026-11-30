@@ -4,3 +4,10 @@
 	encode gzip
 	reverse_proxy app:3000
 }
+
+# Временный доступ по http://<IP> (пока нет DNS). Включается переменной SERVER_IP в .env;
+# после появления HTTPS удалите SERVER_IP из .env и выполните: docker compose up -d caddy
+http://{$SERVER_IP} {
+	encode gzip
+	reverse_proxy app:3000
+}
