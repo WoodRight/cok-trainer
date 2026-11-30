@@ -26,12 +26,19 @@ if (!DATABASE_URL) { console.error('DATABASE_URL не задан'); process.exit
 const SESSION_DAYS = 30;
 const COOKIE = 'cok_sid';
 
-const pool = new Pool({
+// PG_DRIVER=neon-ws — подключение к Neon через WebSocket (порт 443), если прямой TCP 5432 недоступен.
+const pool = process.env.PG_DRIVER === 'neon-ws' ? (() => {
+  const neon = require('@neondatabase/serverless');
+  neon.neonConfig.webSocketConstructor = require('ws');
+  return new neon.Pool({ connectionString: DATABASE_URL, max: 5, connectionTimeoutMillis: 15000 });
+})() : new Pool({
   connectionString: DATABASE_URL,
   // PGSSL=0 или sslmode=disable — без TLS (Postgres в той же сети: docker-compose, внутренний домен Amvera)
   ssl: /localhost|127\.0\.0\.1/.test(DATABASE_URL) || process.env.PGSSL === '0' || /sslmode=disable/.test(DATABASE_URL) ? false : { rejectUnauthorized: false },
-  max: 5
+  max: 5,
+  connectionTimeoutMillis: 15000
 });
+pool.on('error', e => console.error('Ошибка соединения с БД', e.message));
 
 let ENC_KEY = null;
 
@@ -253,7 +260,15 @@ async function stateFor(u) {
 
 const json = express.json({ limit: '30mb' });
 
-app.get('/healthz', (req, res) => res.send('ok'));
+let dbReady = false, dbError = '', readyWaiters = [];
+app.get('/healthz', (req, res) => dbReady ? res.send('ok') : res.status(503).send('db: ' + (dbError || 'starting')));
+// Пока БД инициализируется (холодный старт), запросы ждут до 25 с, а не получают ошибку.
+app.use((req, res, next) => {
+  if (dbReady) return next();
+  const t = setTimeout(() => { readyWaiters = readyWaiters.filter(f => f !== go); res.status(503).json({ error: 'Сервер запускается, обновите страницу через несколько секунд' }); }, 25000);
+  const go = () => { clearTimeout(t); next(); };
+  readyWaiters.push(go);
+});
 
 // Простое ограничение попыток входа
 const attempts = new Map();
@@ -435,6 +450,17 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Ошибка сервера' });
 });
 
-initDb().then(() => {
-  app.listen(PORT, () => console.log('ЦОК портал запущен на порту ' + PORT));
-}).catch(e => { console.error('Ошибка инициализации БД', e); process.exit(1); });
+// Сначала слушаем порт (платформа ждёт открытого порта), затем инициализируем БД с повторами.
+app.listen(PORT, () => console.log('ЦОК портал запущен на порту ' + PORT));
+(async function startDb(attempt = 1) {
+  try {
+    await initDb();
+    dbReady = true; dbError = '';
+    readyWaiters.splice(0).forEach(f => f());
+    console.log('БД готова');
+  } catch (e) {
+    dbError = (e && (e.code || e.message)) ? String(e.code || '') + ' ' + String(e.message || '').replace(/postgres(ql)?:\/\/\S+/g, '[url]') : 'error';
+    console.error('Ошибка инициализации БД (попытка ' + attempt + ')', dbError);
+    setTimeout(() => startDb(attempt + 1), Math.min(30000, 2000 * attempt));
+  }
+})();

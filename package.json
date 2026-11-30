@@ -9,11 +9,13 @@
   "license": "UNLICENSED",
   "type": "commonjs",
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "bcryptjs": "^3.0.3",
     "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
     "express": "^4.22.3",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "ws": "^8.23.1"
   },
   "engines": {
     "node": ">=18"
