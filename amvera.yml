@@ -1,0 +1,12 @@
+# Конфигурация для Amvera Cloud: сборка по Dockerfile, приложение слушает порт 3000.
+meta:
+  environment: docker
+  toolchain:
+    name: docker
+    version: latest
+build:
+  dockerfile: Dockerfile
+  skip: false
+run:
+  persistenceMount: /data
+  containerPort: 3000

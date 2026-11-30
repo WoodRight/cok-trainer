@@ -1,0 +1,6 @@
+# DOMAIN — например 203-0-113-10.sslip.io (бесплатное имя по IP сервера) или свой домен.
+# Caddy сам получает и продлевает сертификат Let's Encrypt.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy app:3000
+}
