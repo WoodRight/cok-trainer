@@ -8,7 +8,8 @@
  *   ADMIN_PASSWORD  — пароль пользователя admin; при каждом запуске пароль admin приводится к этому значению
  *   APP_SECRET      — ключ шифрования копий паролей учеников (для колонки «Пароль» и кнопки «Письмо» в ведомости).
  *                     Если не задан — генерируется один раз и хранится в БД.
- *   PORT            — порт (Render задаёт сам)
+ *   PGSSL           — "0", чтобы подключаться к Postgres без TLS (база в той же закрытой сети)
+ *   PORT            — порт (Render задаёт сам, по умолчанию 3000)
  */
 const express = require('express');
 const compression = require('compression');
@@ -27,7 +28,8 @@ const COOKIE = 'cok_sid';
 
 const pool = new Pool({
   connectionString: DATABASE_URL,
-  ssl: /localhost|127\.0\.0\.1/.test(DATABASE_URL) || process.env.PGSSL === '0' ? false : { rejectUnauthorized: false },
+  // PGSSL=0 или sslmode=disable — без TLS (Postgres в той же сети: docker-compose, внутренний домен Amvera)
+  ssl: /localhost|127\.0\.0\.1/.test(DATABASE_URL) || process.env.PGSSL === '0' || /sslmode=disable/.test(DATABASE_URL) ? false : { rejectUnauthorized: false },
   max: 5
 });
 
