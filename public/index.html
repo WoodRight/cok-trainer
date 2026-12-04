@@ -86,12 +86,27 @@ body{
 h2{font-size:19px;color:#0f243c;font-weight:700}
 h3{font-size:17px;color:#0f243c;font-weight:700}
 
-/* Компактная верхняя строка внутри теста */
+/* Компактная верхняя панель теста: всегда две строки, ширины счётчиков фиксированы */
 .test-bar{
-  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;gap:8px;
   background:#f1f5f9;border:1px solid #cbd5e1;border-left:4px solid #1e3a8a;
   padding:7px 12px;border-radius:4px;margin-bottom:8px;font-size:14px
 }
+.test-bar-row{
+  display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-width:0
+}
+.metric-box{
+  display:inline-block;position:relative;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";
+  white-space:nowrap;vertical-align:middle;flex-shrink:0
+}
+.metric-sizer{visibility:hidden;display:block;pointer-events:none}
+.metric-val{position:absolute;left:0;top:0;white-space:nowrap}
+#p-inf{font-size:15.5px;color:#0f243c}
+#p-stat{display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0}
+.p-stat-ok{color:#15803d;font-weight:700}
+.p-stat-err{color:#991b1b;font-weight:700}
+#pr-time-spent{color:#334155;font-weight:600}
+.p-jmp-wrap{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
 
 /* Свободная навигация по номерам вопросов */
 .q-nav-wrap{
@@ -201,6 +216,7 @@ th{background:#f1f5f9;font-weight:700;color:#0f243c;text-transform:uppercase;fon
   .wrap{margin:6px auto;padding:0 6px 10px}
   .sec{padding:10px 10px}
   .test-bar{font-size:12.5px;padding:6px 8px;margin-bottom:8px}
+  .test-bar-row{flex-wrap:wrap}
   .test-q{font-size:15px;margin-bottom:6px}
   .opt{font-size:14px;padding:7px 9px;gap:8px}
   .opt-ind{min-width:18px;height:18px;font-size:12px}
@@ -289,16 +305,32 @@ th{background:#f1f5f9;font-weight:700;color:#0f243c;text-transform:uppercase;fon
         Поздравляем, вы прошли все вопросы!
       </div>
       <div class="test-bar">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <b id="p-inf" style="font-size:15.5px;color:#0f243c"></b>
-          <span style="display:inline-flex;align-items:center;gap:4px">
+        <div class="test-bar-row">
+          <b id="p-inf" class="metric-box">
+            <span class="metric-sizer" aria-hidden="true">Вопрос 000 из 000</span>
+            <span id="p-inf-text" class="metric-val"></span>
+          </b>
+          <span class="p-jmp-wrap">
             № <input id="p-jmp" type="number" min="1" style="width:62px;padding:3px 6px;border:1px solid #94a3b8;border-radius:4px;font-size:13.5px" value="1" onkeydown="if(event.key==='Enter')jmpPr()">
             <button type="button" class="btn btn-o" style="padding:3px 8px;font-size:12.5px" onclick="jmpPr()">Перейти</button>
           </span>
-          <span id="p-stat"></span>
+          <span id="p-stat">
+            <span class="metric-box p-stat-ok">
+              <span class="metric-sizer" aria-hidden="true">Верно: 0000</span>
+              <span id="p-ok-text" class="metric-val">Верно: 0</span>
+            </span>
+            <span aria-hidden="true">&nbsp;|&nbsp;</span>
+            <span class="metric-box p-stat-err">
+              <span class="metric-sizer" aria-hidden="true">Ошибок: 0000</span>
+              <span id="p-err-text" class="metric-val">Ошибок: 0</span>
+            </span>
+          </span>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <span id="pr-time-spent" style="color:#334155;font-weight:600">Время: 0 мин.</span>
+        <div class="test-bar-row">
+          <span id="pr-time-spent" class="metric-box">
+            <span class="metric-sizer" aria-hidden="true">Время: 99 ч. 59 мин. 59 сек.</span>
+            <span id="pr-time-text" class="metric-val">Время: 0 мин.</span>
+          </span>
           <span id="pr-acc-date" style="color:#475569;font-size:13px"></span>
           <button type="button" class="btn btn-o" style="padding:4px 9px;font-size:12.5px" onclick=" togglePrGrid()" id="pr-grid-btn">Скрыть панель номеров</button>
           <button type="button" class="btn btn-o" style="padding:4px 9px;font-size:12.5px" onclick="resetPr()">Сбросить ответы</button>
@@ -723,8 +755,12 @@ function fmtDate(dStr){
 function fmtDuration(sec){
   sec = Math.max(0, Math.floor(sec||0));
   var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
-  if(h>0) return h+' ч. '+m+' мин. '+s+' сек.';
-  return m+' мин. '+s+' сек.';
+  if(h>0) return h+' ч. '+twoDig(m)+' мин. '+twoDig(s)+' сек.';
+  return m+' мин. '+twoDig(s)+' сек.';
+}
+function setMetric(id, text){
+  var el = document.getElementById(id);
+  if(el) el.textContent = text;
 }
 function twoDig(n){ return n < 10 ? '0'+n : ''+n; }
 function fmtMMSS(sec){
@@ -737,8 +773,7 @@ setInterval(function(){
   if(curTab==='pr'){
     CU.pStarted = true;
     CU.pTime = (CU.pTime||0)+1;
-    var el = document.getElementById('pr-time-spent');
-    if(el) el.textContent = 'Время: '+fmtDuration(CU.pTime);
+    setMetric('pr-time-text', 'Время: '+fmtDuration(CU.pTime));
     queueSync(15000);
   }
   if(exActive){
@@ -754,7 +789,7 @@ function updAccessBanners(){
   var dTxt = CU.r==='adm' ? 'Без ограничений' : ('до '+fmtDate(CU.d));
   document.getElementById('pr-acc-date').textContent = 'Доступ: '+dTxt;
   document.getElementById('ex-acc-date').textContent = 'Тестирование открыто: '+dTxt;
-  document.getElementById('pr-time-spent').textContent = 'Время: '+fmtDuration(CU.pTime||0);
+  setMetric('pr-time-text', 'Время: '+fmtDuration(CU.pTime||0));
   document.getElementById('ui').textContent = CU.n+' ('+CU.b+'%)';
   var exCnt = Math.min(50, Q.length);
   document.getElementById('ex-title-h2').textContent = 'Пробный экзамен: '+(curTestObj ? curTestObj.name : '')+' ('+exCnt+' вопр.)';
@@ -1095,8 +1130,9 @@ function resetPr(){
 function ldPr(){
   var x = PL[PI];
   if(!x){
-    document.getElementById('p-inf').textContent = 'Вопрос 0 из 0';
-    document.getElementById('p-stat').innerHTML = '';
+    setMetric('p-inf-text', 'Вопрос 0 из 0');
+    setMetric('p-ok-text', 'Верно: 0');
+    setMetric('p-err-text', 'Ошибок: 0');
     document.getElementById('p-q').textContent = 'В текущем тесте нет вопросов.';
     document.getElementById('p-o').innerHTML = '';
     document.getElementById('p-l').style.display = 'none';
@@ -1121,9 +1157,10 @@ function ldPr(){
     }
   }
 
-  document.getElementById('p-inf').textContent = 'Вопрос '+(PI+1)+' из '+PL.length;
+  setMetric('p-inf-text', 'Вопрос '+(PI+1)+' из '+PL.length);
   var jEl = document.getElementById('p-jmp'); if(jEl) jEl.value = PI+1;
-  document.getElementById('p-stat').innerHTML = '<span style="color:#15803d;font-weight:700">Верно: '+CU.pOk+'</span> &nbsp;|&nbsp; <span style="color:#991b1b;font-weight:700">Ошибок: '+CU.pErr+'</span>';
+  setMetric('p-ok-text', 'Верно: '+CU.pOk);
+  setMetric('p-err-text', 'Ошибок: '+CU.pErr);
   document.getElementById('p-prev').disabled = (PI===0);
   document.getElementById('p-q').textContent = x.q;
 
