@@ -1416,7 +1416,7 @@ function rUs(){
       '</td>' +
       '<td>' +
         '<div style="display:flex;gap:4px;flex-direction:column">' +
-          '<button type="button" class="btn btn-o" style="padding:4px 8px;font-size:12px" onclick="location.href=\'mailto:'+u.m+'?subject=Доступ к порталу обучения ЦОК Строители Башкирии&body=Логин: '+u.l+'%0D%0AПароль: '+u.p+'%0D%0AТестирование открыто до: '+fmtDate(u.d)+'\'">Письмо</button>' +
+          (u.m ? '<button type="button" class="btn btn-o" style="padding:4px 8px;font-size:12px" onclick="mailOne('+u.id+')">Письмо</button>' : '<button type="button" class="btn btn-o" style="padding:4px 8px;font-size:12px" disabled>Нет почты</button>') +
           '<button type="button" class="btn btn-r" style="padding:4px 8px;font-size:12px" onclick="delUser('+u.id+')">Удалить</button>' +
         '</div>' +
       '</td>' +
@@ -1438,8 +1438,22 @@ function updU(id,k,v){
     API.req('PATCH','/api/admin/users/'+id, body).catch(function(e){ alert(e.message); refreshUsers(); });
   }
 }
+function mailOne(id){
+  var u = findById(U, id);
+  if(!u || !u.m) return alert('Нет почты');
+  if(!confirm('Отправить письмо на адрес '+u.m+'?')) return;
+  API.req('POST','/api/admin/users/'+id+'/send-email').then(function(){
+    alert('Отправлено');
+  }).catch(function(e){ alert('Ошибка: '+(e.message||'не удалось отправить')); });
+}
 function mailAll(){
-  location.href = 'mailto:?bcc='+U.filter(function(x){return x.r!=='adm'&&x.m;}).map(function(x){return x.m;}).join(',')+'&subject=Доступ к порталу обучения ЦОК Строители Башкирии';
+  var n = U.filter(function(x){return x.r!=='adm'&&x.m;}).length;
+  if(!n) return alert('Нет получателей с адресом почты');
+  if(!confirm('Отправить уведомление '+n+' получателям? Каждому уйдёт отдельное письмо со своими логином и паролем.')) return;
+  API.req('POST','/api/admin/users/send-email-all').then(function(j){
+    var sent = j.sent||0, failed = j.failed||0;
+    alert(failed ? ('Отправлено: '+sent+', ошибок: '+failed) : ('Отправлено: '+sent));
+  }).catch(function(e){ alert('Ошибка: '+(e.message||'не удалось отправить')); });
 }
 
 // 5. ЗАГРУЗКА ВОПРОСОВ ИЗ EXCEL (ФАЙЛОМ ИЛИ ТЕКСТОМ)

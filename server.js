@@ -10,6 +10,7 @@
  *                     Если не задан — генерируется один раз и хранится в БД.
  *   PGSSL           — "0", чтобы подключаться к Postgres без TLS (база в той же закрытой сети)
  *   PORT            — порт (Render задаёт сам, по умолчанию 3000)
+ *   SMTP_HOST/PORT/USER/PASS/FROM — исходящая почта (Beget). Письма с доступом ученикам.
  */
 const express = require('express');
 const compression = require('compression');
@@ -19,6 +20,7 @@ const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 const { Pool } = require('pg');
+const mail = require('./scripts/mail');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -355,6 +357,58 @@ app.patch('/api/admin/users/:id', json, ah(auth), adminOnly, ah(async (req, res)
 
 app.delete('/api/admin/users/:id', ah(auth), adminOnly, ah(async (req, res) => {
   await pool.query(`DELETE FROM users WHERE id=$1 AND role<>'adm'`, [Number(req.params.id)]);
+  res.json({ ok: true });
+}));
+
+// Рассылка писем с доступом (администратор)
+const mailHits = new Map();
+function mailTooMany(key, limit, windowMs) {
+  const now = Date.now();
+  const a = (mailHits.get(key) || []).filter(t => now - t < windowMs);
+  mailHits.set(key, a);
+  if (a.length >= limit) return true;
+  a.push(now);
+  return false;
+}
+
+app.post('/api/admin/users/send-email-all', ah(auth), adminOnly, ah(async (req, res) => {
+  if (!mail.mailConfigured()) return res.status(503).json({ error: 'Почта сервера не настроена' });
+  if (mailTooMany('bulk:' + req.user.id, 3, 10 * 60 * 1000)) {
+    return res.status(429).json({ error: 'Слишком много рассылок. Попробуйте через 10 минут' });
+  }
+  const rows = (await pool.query(`SELECT * FROM users WHERE role<>'adm' ORDER BY id`)).rows
+    .filter(r => mail.isEmail(r.email));
+  let sent = 0, failed = 0;
+  const errors = [];
+  for (const row of rows) {
+    const u = toClient(row, true);
+    try {
+      await mail.sendAccessMail(u);
+      sent++;
+    } catch (e) {
+      failed++;
+      if (errors.length < 5) errors.push((u.m || '') + ': ' + (e && e.message ? e.message : 'ошибка'));
+    }
+    if (rows.indexOf(row) < rows.length - 1) await mail.sleep(350);
+  }
+  res.json({ ok: failed === 0, sent, failed, errors });
+}));
+
+app.post('/api/admin/users/:id/send-email', ah(auth), adminOnly, ah(async (req, res) => {
+  if (!mail.mailConfigured()) return res.status(503).json({ error: 'Почта сервера не настроена' });
+  if (mailTooMany('one:' + req.user.id, 20, 10 * 60 * 1000)) {
+    return res.status(429).json({ error: 'Слишком много писем. Попробуйте через 10 минут' });
+  }
+  const id = Number(req.params.id);
+  const r = await pool.query(`SELECT * FROM users WHERE id=$1 AND role<>'adm'`, [id]);
+  if (!r.rows.length) return res.status(404).json({ error: 'Пользователь не найден' });
+  const u = toClient(r.rows[0], true);
+  if (!mail.isEmail(u.m)) return res.status(400).json({ error: 'Нет почты' });
+  try {
+    await mail.sendAccessMail(u);
+  } catch (e) {
+    return res.status(502).json({ error: 'Не удалось отправить письмо' });
+  }
   res.json({ ok: true });
 }));
 

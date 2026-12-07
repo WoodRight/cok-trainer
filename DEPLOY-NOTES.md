@@ -3,7 +3,10 @@
 ## Сейчас (основной): VPS Beget 155.212.134.65 — https://exam.nokufa.ru
 Ubuntu 24.04, Docker (официальный репо), каталог `/opt/cok-trainer`: docker-compose (postgres 17 + app + Caddy),
 `restart: unless-stopped`, Docker включён в автозапуск. ufw: открыты 22/80/443; fail2ban (sshd).
-Секреты — только в `/opt/cok-trainer/.env` (chmod 600): DOMAIN, POSTGRES_PASSWORD, ADMIN_PASSWORD.
+Секреты — только в `/opt/cok-trainer/.env` (chmod 600): DOMAIN, POSTGRES_PASSWORD, ADMIN_PASSWORD,
+SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM (ящик info@nokufa.ru на Beget, порт 465 SSL;
+если 465 с VPS недоступен — SMTP_PORT=2525, приложение само пробует STARTTLS на 2525).
+После смены SMTP-переменных пересоздайте контейнер приложения: `docker compose up -d --build`.
 Необязательная `SERVER_IP=<IP>` временно открывает сайт по http://<IP> (если домен недоступен); без неё http по IP перенаправляется на https://DOMAIN.
 После правки `deploy/Caddyfile` или .env: `docker compose up -d caddy && docker compose restart caddy` (файл смонтирован, `caddy reload` может видеть старую версию).
 Сертификат Let's Encrypt Caddy получает и продлевает сам, как только A-запись домена указывает на сервер.
