@@ -226,6 +226,17 @@ th{background:#f1f5f9;font-weight:700;color:#0f243c;text-transform:uppercase;fon
   .test-foot{margin-top:8px;padding-top:8px}
   .btn{padding:7px 11px;font-size:13.5px}
 }
+
+.modal-bg{
+  display:none;position:fixed;top:0;right:0;bottom:0;left:0;
+  background:rgba(15,36,60,.45);z-index:80;align-items:center;justify-content:center;padding:12px
+}
+.modal-bg.act{display:flex}
+.mail-ph{display:inline-flex;align-items:center;padding:2px 8px;font-size:12.5px;cursor:pointer}
+.mail-preview{
+  background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:8px 10px;
+  font-size:13.5px;white-space:pre-wrap;word-break:break-word;max-height:160px;overflow:auto;color:#0f243c
+}
 </style>
 </head>
 <body>
@@ -400,7 +411,10 @@ th{background:#f1f5f9;font-weight:700;color:#0f243c;text-transform:uppercase;fon
     <div id="s-us" class="sec">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
         <h3>Ведомость учета специалистов и результатов тестирования</h3>
-        <button type="button" class="btn btn-o" onclick="mailAll()">Отправить уведомление всем</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-o" onclick="openMailTpl()">Шаблон письма</button>
+          <button type="button" class="btn btn-o" onclick="mailAll()">Отправить уведомление всем</button>
+        </div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;background:#f8fafc;padding:12px;border-radius:4px;border:1px solid #cbd5e1">
         <input id="un" class="inp" style="margin:0" placeholder="ФИО специалиста">
@@ -1455,6 +1469,63 @@ function mailAll(){
     alert(failed ? ('Отправлено: '+sent+', ошибок: '+failed) : ('Отправлено: '+sent));
   }).catch(function(e){ alert('Ошибка: '+(e.message||'не удалось отправить')); });
 }
+var mailTplDefaults = {subject:'Доступ к порталу обучения ЦОК Строители Башкирии', body:'Логин: {логин}\nПароль: {пароль}\nТестирование открыто до: {срок}\n\n{ссылка}'};
+var mailTplFocus = 'body';
+function mailTplSample(){
+  var u = (U||[]).filter(function(x){return x.r!=='adm';})[0];
+  return u || {n:'Иванов Иван Иванович', l:'ivanov', p:'пароль-пример', d:'2027-12-31'};
+}
+function renderMailTpl(text, u){
+  var map = { 'фио':u.n||'', 'логин':u.l||'', 'пароль':u.p||'', 'срок':fmtDate(u.d), 'ссылка':'https://exam.nokufa.ru' };
+  return String(text||'').replace(/\{([^}]+)\}/g, function(all, name){
+    var k = String(name).replace(/^\s+|\s+$/g,'').toLowerCase();
+    return map.hasOwnProperty(k) ? map[k] : all;
+  });
+}
+function updMailTplPreview(){
+  var u = mailTplSample();
+  var subj = document.getElementById('mail-tpl-subj').value;
+  var body = document.getElementById('mail-tpl-body').value;
+  document.getElementById('mail-tpl-preview').textContent =
+    'Кому: '+(u.n||'')+'\nТема: '+renderMailTpl(subj,u)+'\n\n'+renderMailTpl(body,u);
+}
+function insertMailPh(ph){
+  var id = mailTplFocus==='subj' ? 'mail-tpl-subj' : 'mail-tpl-body';
+  var el = document.getElementById(id);
+  if(!el) return;
+  var start = el.selectionStart||0, end = el.selectionEnd||0, v = el.value||'';
+  el.value = v.slice(0,start)+ph+v.slice(end);
+  el.focus();
+  var pos = start+ph.length;
+  if(el.setSelectionRange) el.setSelectionRange(pos,pos);
+  updMailTplPreview();
+}
+function fillMailTpl(t){
+  document.getElementById('mail-tpl-subj').value = t.subject||'';
+  document.getElementById('mail-tpl-body').value = t.body||'';
+  document.getElementById('mail-tpl-err').textContent = '';
+  updMailTplPreview();
+}
+function openMailTpl(){
+  document.getElementById('mail-tpl-modal').className = 'modal-bg act';
+  fillMailTpl(mailTplDefaults);
+  API.req('GET','/api/admin/mail-template').then(function(j){
+    if(j.defaults) mailTplDefaults = j.defaults;
+    fillMailTpl(j);
+  }).catch(function(e){ document.getElementById('mail-tpl-err').textContent = e.message||'Не удалось загрузить шаблон'; });
+}
+function closeMailTpl(){ document.getElementById('mail-tpl-modal').className = 'modal-bg'; }
+function resetMailTpl(){ fillMailTpl(mailTplDefaults); }
+function saveMailTpl(){
+  var err = document.getElementById('mail-tpl-err'); err.textContent = '';
+  API.req('PUT','/api/admin/mail-template',{
+    subject:document.getElementById('mail-tpl-subj').value,
+    body:document.getElementById('mail-tpl-body').value
+  }).then(function(){
+    closeMailTpl();
+    alert('Шаблон сохранён');
+  }).catch(function(e){ err.textContent = e.message||'Не удалось сохранить'; });
+}
 
 // 5. ЗАГРУЗКА ВОПРОСОВ ИЗ EXCEL (ФАЙЛОМ ИЛИ ТЕКСТОМ)
 function parseExcelRows(rw){
@@ -1633,5 +1704,34 @@ initManualQuestionForm();
   });
 })();
 </script>
+
+<div id="mail-tpl-modal" class="modal-bg" onclick="if(event.target===this)closeMailTpl()">
+  <div class="box" style="max-width:560px;max-height:calc(100vh - 24px);overflow:auto">
+    <h3 style="margin-bottom:10px">Шаблон письма</h3>
+    <label style="display:block;font-size:13.5px;font-weight:600;color:#0f243c;margin-bottom:4px">Тема</label>
+    <input id="mail-tpl-subj" class="inp" style="margin:0 0 10px" maxlength="200" onfocus="mailTplFocus='subj'" oninput="updMailTplPreview()">
+    <label style="display:block;font-size:13.5px;font-weight:600;color:#0f243c;margin-bottom:4px">Текст</label>
+    <textarea id="mail-tpl-body" class="inp" rows="7" style="margin:0 0 8px;resize:vertical" maxlength="20000" onfocus="mailTplFocus='body'" oninput="updMailTplPreview()"></textarea>
+    <div style="font-size:13px;color:#475569;margin-bottom:10px">Подстановки (нажмите, чтобы вставить):
+      <span style="display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:4px;vertical-align:middle">
+        <button type="button" class="btn btn-o mail-ph" onclick="insertMailPh('{ФИО}')">{ФИО}</button>
+        <button type="button" class="btn btn-o mail-ph" onclick="insertMailPh('{логин}')">{логин}</button>
+        <button type="button" class="btn btn-o mail-ph" onclick="insertMailPh('{пароль}')">{пароль}</button>
+        <button type="button" class="btn btn-o mail-ph" onclick="insertMailPh('{срок}')">{срок}</button>
+        <button type="button" class="btn btn-o mail-ph" onclick="insertMailPh('{ссылка}')">{ссылка}</button>
+      </span>
+    </div>
+    <div style="font-size:13px;font-weight:600;color:#0f243c;margin-bottom:4px">Предпросмотр</div>
+    <div id="mail-tpl-preview" class="mail-preview"></div>
+    <div id="mail-tpl-err" style="color:#991b1b;font-size:13.5px;font-weight:700;margin-top:8px"></div>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px">
+      <button type="button" class="btn btn-o" onclick="resetMailTpl()">Вернуть как было</button>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn btn-o" onclick="closeMailTpl()">Отмена</button>
+        <button type="button" class="btn" onclick="saveMailTpl()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
 </body>
 </html>

@@ -371,11 +371,39 @@ function mailTooMany(key, limit, windowMs) {
   return false;
 }
 
+async function loadMailTemplate() {
+  try {
+    const r = await pool.query(`SELECT value FROM settings WHERE key='mail_template'`);
+    if (!r.rows.length) return mail.defaultTemplate();
+    const raw = r.rows[0].value;
+    const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return mail.normalizeTemplate(obj);
+  } catch (e) {
+    return mail.defaultTemplate();
+  }
+}
+
+app.get('/api/admin/mail-template', ah(auth), adminOnly, ah(async (req, res) => {
+  const t = await loadMailTemplate();
+  res.json({ subject: t.subject, body: t.body, defaults: mail.defaultTemplate() });
+}));
+
+app.put('/api/admin/mail-template', json, ah(auth), adminOnly, ah(async (req, res) => {
+  let t;
+  try { t = mail.parseTemplateInput(req.body); } catch (e) { return res.status(400).json({ error: e.message }); }
+  await pool.query(
+    `INSERT INTO settings(key,value) VALUES('mail_template',$1)
+     ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`,
+    [JSON.stringify(t)]);
+  res.json({ ok: true, subject: t.subject, body: t.body });
+}));
+
 app.post('/api/admin/users/send-email-all', ah(auth), adminOnly, ah(async (req, res) => {
   if (!mail.mailConfigured()) return res.status(503).json({ error: 'Почта сервера не настроена' });
   if (mailTooMany('bulk:' + req.user.id, 3, 10 * 60 * 1000)) {
     return res.status(429).json({ error: 'Слишком много рассылок. Попробуйте через 10 минут' });
   }
+  const tpl = await loadMailTemplate();
   const rows = (await pool.query(`SELECT * FROM users WHERE role<>'adm' ORDER BY id`)).rows
     .filter(r => mail.isEmail(r.email));
   let sent = 0, failed = 0;
@@ -383,7 +411,7 @@ app.post('/api/admin/users/send-email-all', ah(auth), adminOnly, ah(async (req, 
   for (const row of rows) {
     const u = toClient(row, true);
     try {
-      await mail.sendAccessMail(u);
+      await mail.sendAccessMail(u, tpl);
       sent++;
     } catch (e) {
       failed++;
@@ -405,7 +433,7 @@ app.post('/api/admin/users/:id/send-email', ah(auth), adminOnly, ah(async (req, 
   const u = toClient(r.rows[0], true);
   if (!mail.isEmail(u.m)) return res.status(400).json({ error: 'Нет почты' });
   try {
-    await mail.sendAccessMail(u);
+    await mail.sendAccessMail(u, await loadMailTemplate());
   } catch (e) {
     return res.status(502).json({ error: 'Не удалось отправить письмо' });
   }

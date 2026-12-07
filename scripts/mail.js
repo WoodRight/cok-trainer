@@ -2,7 +2,11 @@
 const nodemailer = require('nodemailer');
 
 const SITE_URL = process.env.SITE_URL || 'https://exam.nokufa.ru';
-const SUBJECT = 'Доступ к порталу обучения ЦОК Строители Башкирии';
+const DEFAULT_SUBJECT = 'Доступ к порталу обучения ЦОК Строители Башкирии';
+const DEFAULT_BODY = 'Логин: {логин}\nПароль: {пароль}\nТестирование открыто до: {срок}\n\n{ссылка}';
+const SUBJECT_MAX = 200;
+const BODY_MAX = 20000;
+const SUBJECT = DEFAULT_SUBJECT;
 
 function smtpAuth() {
   return {
@@ -38,16 +42,67 @@ function isEmail(s) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim());
 }
 
-function buildAccessMail(u) {
-  const login = String(u.login || u.l || '').replace(/\r|\n/g, '');
-  const password = String(u.password || u.p || '').replace(/\r|\n/g, '');
-  const until = fmtDate(u.accessDate || u.d);
-  const body = 'Логин: ' + login + '\nПароль: ' + password + '\nТестирование открыто до: ' + until + '\n\n' + SITE_URL;
+function defaultTemplate() {
+  return { subject: DEFAULT_SUBJECT, body: DEFAULT_BODY };
+}
+
+function oneLine(s) {
+  return String(s == null ? '' : s).replace(/[\r\n]+/g, ' ');
+}
+
+function cleanBody(s) {
+  return String(s == null ? '' : s).replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+}
+
+function normalizeTemplate(t) {
+  t = t && typeof t === 'object' ? t : {};
+  let subject = oneLine(t.subject).trim();
+  let body = cleanBody(t.body);
+  if (subject.length > SUBJECT_MAX) subject = subject.slice(0, SUBJECT_MAX).trim();
+  if (body.length > BODY_MAX) body = body.slice(0, BODY_MAX);
+  if (!subject) subject = DEFAULT_SUBJECT;
+  if (!body.trim()) body = DEFAULT_BODY;
+  return { subject, body };
+}
+
+function parseTemplateInput(t) {
+  t = t && typeof t === 'object' ? t : {};
+  const subject = oneLine(t.subject).trim();
+  const body = cleanBody(t.body);
+  if (!subject) throw new Error('Укажите тему письма');
+  if (!body.trim()) throw new Error('Укажите текст письма');
+  return normalizeTemplate({ subject, body });
+}
+
+function placeholderValues(u) {
+  u = u || {};
+  return {
+    'фио': oneLine(u.n || u.name || '').trim(),
+    'логин': oneLine(u.l || u.login || '').trim(),
+    'пароль': oneLine(u.p || u.password || '').trim(),
+    'срок': fmtDate(u.d || u.accessDate),
+    'ссылка': SITE_URL
+  };
+}
+
+function renderTemplate(text, u) {
+  const map = placeholderValues(u);
+  return String(text == null ? '' : text).replace(/\{([^}]+)\}/g, (all, name) => {
+    const key = String(name).trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : all;
+  });
+}
+
+function buildAccessMail(u, tpl) {
+  tpl = normalizeTemplate(tpl);
+  const subject = oneLine(renderTemplate(tpl.subject, u)).trim() || DEFAULT_SUBJECT;
+  const text = renderTemplate(tpl.body, u);
   return {
     from: process.env.SMTP_FROM || 'ЦОК Строители Башкирии <info@nokufa.ru>',
     to: String(u.email || u.m || '').trim(),
-    subject: SUBJECT,
-    text: body
+    subject,
+    text
   };
 }
 
@@ -66,9 +121,9 @@ async function verifySmtp() {
   throw lastErr || new Error('SMTP недоступен');
 }
 
-async function sendAccessMail(u) {
+async function sendAccessMail(u, tpl) {
   if (!mailConfigured()) throw new Error('SMTP не настроен');
-  const msg = buildAccessMail(u);
+  const msg = buildAccessMail(u, tpl);
   if (!isEmail(msg.to)) throw new Error('Нет почты');
   let lastErr;
   for (const port of portOrder()) {
@@ -88,5 +143,7 @@ function sleep(ms) {
 }
 
 module.exports = {
-  SITE_URL, SUBJECT, mailConfigured, isEmail, fmtDate, buildAccessMail, verifySmtp, sendAccessMail, sleep
+  SITE_URL, SUBJECT, DEFAULT_SUBJECT, DEFAULT_BODY, SUBJECT_MAX, BODY_MAX,
+  mailConfigured, isEmail, fmtDate, defaultTemplate, normalizeTemplate, parseTemplateInput,
+  renderTemplate, placeholderValues, buildAccessMail, verifySmtp, sendAccessMail, sleep
 };
